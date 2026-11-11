@@ -5,6 +5,22 @@ Todos los cambios notables en este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) 
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [Sin versión] - 2026-11-11
+
+### Agregado
+- Presentación autónoma en LaTeX con resultados preliminares, flujo reproducible, estructura del repositorio y límites de comparabilidad.
+- Controles de calidad para bases armonizadas y catálogo de canastas, con pruebas reproducibles en R.
+- Resultados descriptivos no ponderados de las bases locales incorporados al método de la tesis.
+- Cruce preliminar de ingreso y gasto observado de la IX EPF y distribución ponderada de personas por clasificación oficial CASEN.
+- Script reproducible para los cruces disponibles y documentación de por qué EPH y PNAD no permiten un cruce comparable con gastos.
+
+### Corregido
+- La geografía PNAD se registra como UF y categoría `V1023=1`; ya no se interpreta esa variable como identificador de capital.
+- Se documentó la exclusión de registros EPH por `PONDIH` ausente o no positivo.
+
+### Pendiente
+- El catálogo local de canastas sigue sin observaciones. No se estiman coberturas ni se incorporan valores sin datos locales verificables.
+
 ## [Sin versión] - 2026-10-23
 
 ### Cambiado

@@ -1,0 +1,414 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,shorthands=off]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{138A83}
+\definecolor{coral}{HTML}{D66A4A}
+\definecolor{ink}{HTML}{253342}
+\definecolor{muted}{HTML}{5D6B78}
+\definecolor{mist}{HTML}{EEF3F6}
+\definecolor{palegreen}{HTML}{E8F4F2}
+\definecolor{palecoral}{HTML}{FBF0EC}
+
+\usetheme{Boadilla}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{teal}\raise0.2ex\hbox{\small$\blacktriangleright$}}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{subtitle}{fg=muted}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=ink,bg=mist}
+\setbeamercolor{alertblock title}{fg=white,bg=coral}
+\setbeamercolor{alertblock body}{fg=ink,bg=palecoral}
+\setbeamercolor{exampleblock title}{fg=white,bg=teal}
+\setbeamercolor{exampleblock body}{fg=ink,bg=palegreen}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{frametitle}{
+  \vspace{0.25em}
+  \insertframetitle\par
+  \vspace{0.15em}
+  {\color{teal}\rule{\textwidth}{1.2pt}}
+}
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox to \paperwidth{%
+    \begin{beamercolorbox}[wd=.78\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=1em]{author in head/foot}
+      \color{muted}\scriptsize Ingresos y costo de vida \textbullet\ Proyecto de investigación
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=1em plus 1fil]{date in head/foot}
+      \color{muted}\scriptsize\insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+\setlength{\leftmargini}{1.2em}
+\setlength{\parskip}{0.25em}
+
+\title{Ingresos y costo de vida en el Cono Sur}
+\subtitle{Chile, Brasil y Argentina: capacidad de cobertura de la canasta básica}
+\author{Vicente Rojas Murúa}
+\institute{Facultad de Ciencias Sociales \textbullet\ Universidad de Chile}
+\date{Noviembre de 2026 \textbullet\ Resultados preliminares}
+
+\newcommand{\smallsource}[1]{\vfill{\raggedright\scriptsize\color{muted}#1\par}}
+\newcommand{\country}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\pending}[1]{\textcolor{coral}{\textbf{#1}}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \vspace{0.55cm}
+  {\color{teal}\rule{2.1cm}{3pt}}\par
+  \vspace{0.45cm}
+  {\usebeamerfont{title}\color{navy}\Huge\bfseries Ingresos y costo de vida\\[0.15em] en el Cono Sur\par}
+  \vspace{0.35cm}
+  {\usebeamerfont{subtitle}\Large Chile, Brasil y Argentina: capacidad de cobertura de la canasta básica\par}
+  \vspace{0.9cm}
+  {\large Vicente Rojas Murúa\par}
+  \vspace{0.15cm}
+  {\normalsize Facultad de Ciencias Sociales \textbullet\ Universidad de Chile\par}
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth,sep=0.8em,rounded=true]{block body}
+    \textbf{Estado del estudio:} análisis descriptivo exploratorio. Se distinguen resultados calculados de comparaciones aún no estimables.
+  \end{beamercolorbox}
+  \vspace{0.35cm}
+  {\small\color{muted}Noviembre de 2026}
+\end{frame}
+
+\begin{frame}{La pregunta y el aporte}
+  \begin{block}{Pregunta central}
+    ¿Cómo se relacionan los ingresos de los hogares con el costo de una canasta básica de referencia en Chile, Brasil y Argentina, según los microdatos y períodos disponibles?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{exampleblock}{Propósito}
+        Comparar descriptivamente la capacidad de cubrir necesidades básicas, preservando las diferencias entre fuentes nacionales.
+      \end{exampleblock}
+    \column{0.49\textwidth}
+      \begin{alertblock}{Regla de prudencia}
+        No convertir monedas ni dividir ingreso por canasta hasta verificar período, geografía y unidad de análisis.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Marco de lectura: ingreso, necesidades y contexto}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+      \begin{block}{Ingresos}
+        Recursos monetarios del hogar, condicionados por empleo, distribución e instituciones.
+      \end{block}
+    \column{0.32\textwidth}
+      \begin{block}{Costo de referencia}
+        Umbral estadístico local; no representa por sí solo todo el costo de vida ni el bienestar.
+      \end{block}
+    \column{0.32\textwidth}
+      \begin{block}{Comparación}
+        Se interpreta dentro de cada caso. Una canasta chilena, argentina o brasileña no es automáticamente equivalente a las otras.
+      \end{block}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Indicador previsto, aún no calculado}
+    \[
+      \text{Cobertura} =
+      \frac{\text{ingreso mensual en unidad compatible}}
+           {\text{costo mensual de la canasta local}}
+    \]
+    Solo procede si coinciden período, territorio y unidad de referencia.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Fuentes y alcance por país}
+  \small
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{1.6cm} X X}
+    \toprule
+    País & Fuentes locales & Alcance / cautela principal \\
+    \midrule
+    Chile &
+    CASEN 2024; IX EPF 2021--2022 &
+    CASEN ofrece ingresos y clasificación oficial de pobreza; EPF ofrece gasto observado, no una canasta normativa. \\
+    Brasil &
+    PNAD Contínua 2025, visita 1; archivo 1T2026 local &
+    El flujo usa 2025, conserva UF y filtra \texttt{V1023=1}; esta variable indica tipo de área, no capital. 1T2026 requiere diccionario específico. \\
+    Argentina &
+    EPH, primer trimestre de 2026 &
+    Flujo inicial restringido a Gran Buenos Aires. Hay ingresos, no gasto alimentario; ingreso per cápita no equivale a adulto equivalente. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.3cm}
+  \begin{alertblock}{No son observaciones simultáneas}
+    Los cortes corresponden a años, poblaciones y coberturas distintos: no forman una serie regional única.
+  \end{alertblock}
+  \smallsource{Fuentes e inventario: microdatos locales descritos en docs/DATOS.md y capítulo metodológico de main.pdf.}
+\end{frame}
+
+\begin{frame}{Diseño analítico y armonización}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+      \begin{exampleblock}{1 \textbullet\ Inventariar}
+        Registrar fuente, período, universo, territorio, variable, ponderador y unidad.
+      \end{exampleblock}
+    \column{0.32\textwidth}
+      \begin{exampleblock}{2 \textbullet\ Armonizar}
+        Construir una fila por hogar y variables comunes solo cuando sus definiciones lo permiten.
+      \end{exampleblock}
+    \column{0.32\textwidth}
+      \begin{exampleblock}{3 \textbullet\ Validar y analizar}
+        Controlar consistencia y emparejamientos; producir estadísticos descriptivos con límites explícitos.
+      \end{exampleblock}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{block}{Variables de referencia del flujo actual}
+    Chile: \texttt{ytotcorh}, \texttt{numper}, \texttt{expr}. \quad
+    Brasil: \texttt{VD5002}, \texttt{V2001}, \texttt{V1032}. \quad
+    Argentina: \texttt{ITF}, \texttt{IX\_TOT}, \texttt{PONDIH}.
+  \end{block}
+  \smallsource{Las bases armonizadas son insumos descriptivos; no reemplazan microdatos, ponderadores ni diseños muestrales originales.}
+\end{frame}
+
+\begin{frame}{Control de calidad antes de publicar}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{block}{Controles automatizados}
+        \begin{itemize}
+          \item Identificadores de hogar únicos y campos requeridos presentes.
+          \item Ingresos, tamaños y ponderadores finitos y dentro de rangos admisibles.
+          \item Consistencia entre ingreso total, tamaño e ingreso per cápita.
+          \item Compatibilidad documentada de moneda, geografía, unidad y período.
+        \end{itemize}
+      \end{block}
+    \column{0.49\textwidth}
+      \begin{alertblock}{Lo que no certifican}
+        \begin{itemize}
+          \item Que el ponderador sea suficiente para inferencia sin estratos y conglomerados.
+          \item Que una coincidencia anual o trimestral sea una coincidencia mensual.
+          \item Que una fuente independiente tenga el mismo estatus que una línea oficial.
+          \item Que un dato de gasto observado sea una canasta normativa.
+        \end{itemize}
+      \end{alertblock}
+  \end{columns}
+  \vspace{0.2cm}
+  \centering\textbf{Estado:} pruebas sintéticas y validaciones locales aprobadas; catálogo de canastas sin observaciones.
+\end{frame}
+
+\begin{frame}{Ingresos per cápita: descriptivos muestrales}
+  \small
+  \begin{center}
+    \begin{tabular}{llrrrr}
+      \toprule
+      País & Encuesta / período & Hogares & Q1 & Mediana & Q3 \\
+      \midrule
+      Chile & CASEN 2024 & 78\,654 & 317\,699 & 484\,282 & 753\,999 \\
+      Brasil & PNAD 2025, visita 1 & 35\,146 & 1\,000 & 1\,759 & 3\,759 \\
+      Argentina & EPH 2026-T1 & 1\,392 & 370\,000 & 625\,000 & 1\,188\,125 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.25cm}
+  \begin{beamercolorbox}[wd=\textwidth,sep=0.8em,rounded=true]{block body}
+    \textbf{Lectura correcta:} cuartiles no ponderados de ingreso mensual per cápita en moneda nominal local: CLP, BRL y ARS. Son resúmenes de las muestras procesadas, no estimaciones poblacionales ni una comparación de poder adquisitivo entre países.
+  \end{beamercolorbox}
+  \vspace{0.2cm}
+  \small La EPH excluyó 1\,023 registros por \texttt{PONDIH} ausente o no positivo. La muestra PNAD conserva UF y categoría de área; no identifica capitales.
+\end{frame}
+
+\begin{frame}{Resultados preliminares dentro de Chile}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{block}{CASEN 2024 \textbullet\ clasificación oficial}
+        \centering
+        \scriptsize
+        \begin{tabular}{lr}
+          \toprule
+          Categoría (n) & Ponderado (\%) \\
+          \midrule
+          Extrema (17\,525) & 6,9\% \\
+          No extrema (25\,303) & 10,4\% \\
+          Fuera de pobreza (175\,432) & 82,7\% \\
+          \bottomrule
+        \end{tabular}
+        \vspace{0.2cm}
+
+        \raggedright\scriptsize Porcentajes de personas con factor \texttt{expr}; sin errores estándar ni intervalos que incorporen el diseño.
+      \end{block}
+    \column{0.49\textwidth}
+      \begin{exampleblock}{IX EPF 2021--2022 \textbullet\ ingreso y gasto}
+        \centering
+        \begin{tabular}{lr}
+          \toprule
+          Estadístico & Resultado \\
+          \midrule
+          Hogares enlazados & 15\,020 \\
+          Mediana ingreso disponible & 900\,720 CLP \\
+          Mediana gasto CCIF 01 & 230\,077 CLP \\
+          Spearman (no ponderado) & 0,396 \\
+          \bottomrule
+        \end{tabular}
+        \vspace{0.2cm}
+
+        \raggedright\scriptsize Gasto agregado por división CCIF 01. No se calcula gasto/ingreso: debe confirmarse el período de referencia.
+      \end{exampleblock}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{center}
+    \small EPF: gasto observado, no costo de canasta normativa.\\
+    CASEN y EPF son muestras y períodos distintos.
+  \end{center}
+\end{frame}
+
+\begin{frame}{Brechas que impiden estimar cobertura}
+  \small
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{1.7cm} X X}
+    \toprule
+    Caso & Brecha concreta & Consecuencia analítica \\
+    \midrule
+    Chile &
+    Falta serie mensual documentada en el catálogo; CASEN es anual y EPF mide gasto observado. &
+    No se estima cobertura temporalmente compatible ni se sustituye la canasta con gasto EPF. \\
+    Argentina &
+    No hay gasto en EPH; falta tabla local de equivalencia de adulto. &
+    No se calcula cobertura por adulto equivalente ni cruce ingreso--gasto. \\
+    Brasil &
+    PNAD local mide ingresos; no hay POF local y falta geografía por ciudad para DIEESE. &
+    No se estima gasto/cobertura ni se empareja una cesta por capital. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35cm}
+  \begin{alertblock}{Conclusión de estado}
+    El archivo \texttt{canastas\_y\_precios.csv} contiene solo encabezados. Aún no hay razón de cobertura publicable para los tres países.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{El flujo reproducible del proyecto}
+  \small
+  \begin{center}
+    \begingroup
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabularx}{0.96\textwidth}{>{\centering\arraybackslash}p{0.18\textwidth} >{\centering\arraybackslash}p{0.18\textwidth} >{\centering\arraybackslash}p{0.18\textwidth} >{\centering\arraybackslash}p{0.18\textwidth} >{\centering\arraybackslash}p{0.18\textwidth}}
+      \color{navy}\textbf{Fuentes locales} &
+      \color{navy}\textbf{Armonización} &
+      \color{navy}\textbf{Calidad} &
+      \color{navy}\textbf{Resultados} &
+      \color{navy}\textbf{Productos} \\
+      \color{muted}\scriptsize CASEN, EPF, PNAD, EPH, bibliografía &
+      \color{muted}\scriptsize RDS por país; do-file CASEN &
+      \color{muted}\scriptsize reglas, validadores y pruebas &
+      \color{muted}\scriptsize descriptivos; cruces posibles &
+      \color{muted}\scriptsize tesis, PDF, presentación, docs \\
+      \color{teal}\Large$\longrightarrow$ &
+      \color{teal}\Large$\longrightarrow$ &
+      \color{teal}\Large$\longrightarrow$ &
+      \color{teal}\Large$\longrightarrow$ &
+      \\
+    \end{tabularx}
+    \endgroup
+  \end{center}
+  \vspace{0.25cm}
+  \begin{block}{Scripts principales (ejecutar desde la raíz)}
+    \scriptsize
+    \texttt{01\_harmonize\_households.R}\quad
+    \texttt{02\_preliminary\_raw\_results.R}\\
+    \texttt{03\_validate\_inputs.R}\quad
+    \texttt{test\_quality\_checks.R}
+  \end{block}
+  \smallsource{Los microdatos y bases procesadas se mantienen locales; los scripts regeneran salidas a partir de insumos disponibles y documentados.}
+\end{frame}
+
+\begin{frame}{Estructura del repositorio}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{block}{Datos y código}
+        \begin{itemize}
+          \item \texttt{data/raw/}: fuentes originales locales.
+          \item \texttt{data/processed/}: bases derivadas regenerables.
+          \item \texttt{scripts/00\_lit\_review/}: cribado bibliográfico y PRISMA.
+          \item \texttt{scripts/01\_data\_analysis/}: flujos R y Stata.
+          \item \texttt{tests/}: controles reproducibles de calidad.
+        \end{itemize}
+      \end{block}
+    \column{0.49\textwidth}
+      \begin{block}{Documentación y productos}
+        \begin{itemize}
+          \item \texttt{docs/}: datos, setup, límites y uso.
+          \item \texttt{latex/}: tesis, capítulos y PDF.
+          \item \texttt{presentaciones/}: fuente Quarto/HTML y esta presentación LaTeX.
+          \item \texttt{refs/}, \texttt{images/}: bibliografía y recursos.
+          \item \texttt{output/}, \texttt{zotero/}: resultados auxiliares.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \centering\textbf{Reproducibilidad:} R y \texttt{renv}; Stata 17 para el flujo CASEN; Quarto para la presentación existente; LaTeX/Biber para la tesis.
+\end{frame}
+
+\begin{frame}{Revisión bibliográfica: avance y límite}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Avance automatizado}
+        \centering
+        \Large 3\,982 registros\\[0.1cm]
+        \normalsize 18 duplicados retirados\\
+        214 exclusiones automáticas\\[0.15cm]
+        \Large\color{teal}3\,750 retenidos
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{alertblock}{Pendiente de revisión humana}
+        La deduplicación y el filtro automático no equivalen a selección final. Falta cribado manual, revisión a texto completo y registro del número final de estudios incluidos.
+      \end{alertblock}
+  \end{columns}
+  \vspace{0.35cm}
+  \begin{exampleblock}{Ejes conceptuales que orientan el estudio}
+    Distribución del ingreso y trabajo \textbullet\ protección social \textbullet\ precios y reproducción material \textbullet\ medición local de pobreza y necesidades.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Síntesis y próximos pasos}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{exampleblock}{Qué existe hoy}
+        \begin{itemize}
+          \item Bases armonizadas exploratorias de hogares.
+          \item Resultados CASEN y cruce intrahogar EPF.
+          \item Validadores y pruebas automatizadas.
+          \item Tesis y documentación actualizadas.
+        \end{itemize}
+      \end{exampleblock}
+    \column{0.49\textwidth}
+      \begin{alertblock}{Qué falta para medir cobertura}
+        \begin{itemize}
+          \item Descargar y documentar series mensuales de canastas.
+          \item Resolver unidad, territorio y período por encuesta.
+          \item Obtener escala oficial de adulto equivalente y geografía brasileña compatible.
+          \item Incorporar diseño muestral en inferencia y cerrar revisión bibliográfica manual.
+        \end{itemize}
+      \end{alertblock}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering\Large\color{navy}\textbf{Primero comparabilidad verificable; después, estimación de cobertura.}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  \vspace{1.1cm}
+  {\color{teal}\rule{2.1cm}{3pt}\par}
+  \vspace{0.5cm}
+  {\Huge\color{navy}\bfseries Gracias\par}
+  \vspace{0.4cm}
+  {\large Ingresos y costo de vida en Chile, Brasil y Argentina\par}
+  \vfill
+  {\small\color{muted}Resultados exploratorios basados en archivos locales disponibles.\\
+  No se reportan razones de cobertura mientras las series de canastas no estén validadas.}
+  \vspace{0.8cm}
+\end{frame}
+
+\end{document}

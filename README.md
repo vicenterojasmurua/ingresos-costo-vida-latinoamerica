@@ -68,7 +68,26 @@ Desde la raíz del repositorio, ejecute:
 Rscript scripts/01_data_analysis/r/01_harmonize_households.R
 ```
 
-El script crea una base local por país en `data/processed/`: CASEN 2024, PNAD Contínua 2025 (visita 1; solo capitales estatales) y EPH 1T2026 (Gran Buenos Aires). Requiere los microdatos locales indicados en [docs/DATOS.md](docs/DATOS.md). No calcula cobertura de canastas: aún deben documentarse y emparejarse valores compatibles por período, unidad y territorio. El archivo PNAD del primer trimestre de 2026 no se procesa con el diccionario de 2025.
+El script crea una base local por país en `data/processed/`: CASEN 2024, PNAD Contínua 2025 (visita 1; `V1023 = 1`, con UF conservada) y EPH 1T2026 (Gran Buenos Aires). Requiere los microdatos locales indicados en [docs/DATOS.md](docs/DATOS.md). No calcula cobertura de canastas: aún deben documentarse y emparejarse valores compatibles por período, unidad y territorio. El archivo PNAD del primer trimestre de 2026 no se procesa con el diccionario de 2025.
+
+La selección PNAD aplica `V1023 = 1`, conserva la UF y registra esa categoría como tipo de área; `V1023` por sí sola no identifica una ciudad o capital. Para validar las bases y el catálogo de canastas, ejecute desde la raíz:
+
+```powershell
+Rscript scripts/01_data_analysis/r/03_validate_inputs.R
+Rscript tests/test_quality_checks.R
+```
+
+Los controles verifican integridad de las filas armonizadas y compatibilidad explícita de unidad, moneda, geografía y período. No validan por sí mismos que el ponderador sea estadísticamente apropiado ni sustituyen la documentación de cada encuesta. El catálogo local de canastas no contiene observaciones, por lo que la cobertura aún no se estima.
+
+### Resultados preliminares desde microdatos locales
+
+Para reproducir el cruce intrahogar de ingresos y gastos de la IX EPF, la distribución de la variable oficial de pobreza de CASEN y los límites de los archivos EPH/PNAD, ejecute:
+
+```powershell
+Rscript scripts/01_data_analysis/r/02_preliminary_raw_results.R
+```
+
+La EPF chilena permite un cruce descriptivo dentro de la encuesta; CASEN y EPF no se enlazan entre sí porque son muestras y períodos distintos. EPH y PNAD locales no incluyen gastos de consumo para realizar el mismo cruce. Las salidas son preliminares, no incluyen errores estándar y no equivalen a razones de cobertura de una canasta normativa.
 
 ### Encuesta CASEN en Stata
 
@@ -89,6 +108,16 @@ quarto render seminario-ingresos-costo-vida-latinoamerica.qmd
 ```
 
 La fuente es el archivo `.qmd`; el `.html` es su versión renderizada. Los bloques que calculan indicadores de asequibilidad necesitan las bases y series oficiales especificadas en [docs/DATOS.md](docs/DATOS.md).
+
+También hay una presentación autónoma en LaTeX, basada en los resultados y límites de la tesis:
+
+```powershell
+cd presentaciones
+pdflatex -interaction=nonstopmode -halt-on-error presentacion-proyecto.tex
+pdflatex -interaction=nonstopmode -halt-on-error presentacion-proyecto.tex
+```
+
+La fuente es `presentaciones/presentacion-proyecto.tex`; el PDF se genera en la misma carpeta.
 
 ### Tesis
 

@@ -15,6 +15,9 @@ project_root <- normalizePath(".", winslash = "/", mustWork = TRUE)
 if (!dir.exists(file.path(project_root, "data", "raw"))) {
   stop("Ejecute este script desde la raíz del repositorio.", call. = FALSE)
 }
+source(file.path(
+  project_root, "scripts", "01_data_analysis", "r", "00_quality_checks.R"
+))
 
 required_file <- function(path) {
   if (!file.exists(path)) {
@@ -108,20 +111,25 @@ make_households <- function(
   household_id <- as.character(household_id)
   geography <- as.character(geography)
 
-  valid <- !is.na(household_id) &
-    nzchar(household_id) &
-    !is.na(geography) &
-    is.finite(income_monthly) &
-    income_monthly >= 0 &
-    is.finite(household_size) &
-    household_size > 0 &
-    is.finite(weight) &
-    weight > 0
+  invalid <- list(
+    household_id = is.na(household_id) | !nzchar(trimws(household_id)),
+    geography = is.na(geography) | !nzchar(trimws(geography)),
+    income = !is.finite(income_monthly) | income_monthly < 0,
+    household_size = !is.finite(household_size) | household_size <= 0,
+    survey_weight = !is.finite(weight) | weight <= 0
+  )
+  valid <- !Reduce(`|`, invalid)
 
   removed <- sum(!valid)
   if (removed > 0) {
-    message(country, ": se excluyeron ", removed,
-            " hogares por identificador, ingreso, tamaño o ponderador inválido.")
+    reason_counts <- vapply(invalid, sum, integer(1))
+    reason_counts <- reason_counts[reason_counts > 0]
+    message(
+      country, ": se excluyeron ", removed,
+      " filas con uno o más campos inválidos. Casos por campo (pueden solaparse): ",
+      paste(names(reason_counts), reason_counts, sep = "=", collapse = ", "),
+      "."
+    )
   }
 
   result <- data.frame(
@@ -146,10 +154,12 @@ make_households <- function(
       call. = FALSE
     )
   }
+  validate_household_data(result, country)
   result
 }
 
 save_households <- function(data, country) {
+  validate_household_data(data, country)
   output_dir <- file.path(project_root, "data", "processed", country)
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   output_file <- file.path(output_dir, "hogares_armonizados.rds")
@@ -269,7 +279,7 @@ pnad <- readr::read_fwf(
 close(pnad_connection)
 require_columns(pnad, pnad_variables, pnad_archive)
 
-pnad_capital <- !is.na(pnad$V1023) & pnad$V1023 == "1"
+pnad_area_type_1 <- !is.na(pnad$V1023) & pnad$V1023 == "1"
 pnad_household_id <- paste(pnad$UPA, pnad$V1008, pnad$V1014, sep = "-")
 pnad_household_size <- to_numeric(pnad$V2001, "V2001")
 pnad_income_pc <- to_numeric(pnad$VD5002, "VD5002")
@@ -281,7 +291,7 @@ pnad_households_raw <- data.frame(
   weight = to_numeric(pnad$V1032, "V1032"),
   stringsAsFactors = FALSE
 )
-pnad_households_raw <- pnad_households_raw[pnad_capital, , drop = FALSE]
+pnad_households_raw <- pnad_households_raw[pnad_area_type_1, , drop = FALSE]
 pnad_households_raw <- one_row_per_household(pnad_households_raw, "PNAD Contínua")
 pnad_households <- make_households(
   country = "Brasil",
@@ -289,7 +299,9 @@ pnad_households <- make_households(
   period = "2025 (anual, visita 1)",
   currency = "BRL",
   household_id = pnad_households_raw$household_id,
-  geography = paste0("Capital da UF ", pnad_households_raw$UF, " (V1023=1)"),
+  geography = paste0(
+    "UF ", pnad_households_raw$UF, "; V1023=1 (tipo de área)"
+  ),
   income_monthly =
     pnad_households_raw$income_pc * pnad_households_raw$household_size,
   household_size = pnad_households_raw$household_size,

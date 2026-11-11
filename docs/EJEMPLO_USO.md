@@ -21,7 +21,22 @@ Desde la raíz del repositorio, con los microdatos locales y las dependencias re
 Rscript scripts/01_data_analysis/r/01_harmonize_households.R
 ```
 
-El script guarda una base RDS por país en `data/processed/{chile,brasil,argentina}/`. La salida incluye ingresos mensuales, tamaño del hogar, ingreso per cápita, ponderador, período y ámbito geográfico; los identificadores y datos procesados permanecen locales. Brasil se limita a PNAD 2025, visita 1, y capitales estatales; Argentina, a Gran Buenos Aires. No se estima cobertura de canastas hasta verificar una fuente de costo compatible. Consulte [DATOS.md](DATOS.md) antes de interpretar estas salidas.
+El script guarda una base RDS por país en `data/processed/{chile,brasil,argentina}/`. La salida incluye ingresos mensuales, tamaño del hogar, ingreso per cápita, ponderador, período y ámbito geográfico; los identificadores y datos procesados permanecen locales. Brasil se limita a PNAD 2025, visita 1, con `V1023 = 1` y UF; ese valor identifica un tipo de área, no una ciudad por sí solo. Argentina se limita a Gran Buenos Aires. No se estima cobertura de canastas hasta verificar una fuente de costo compatible. Consulte [DATOS.md](DATOS.md) antes de interpretar estas salidas.
+
+Para comprobar la integridad y los emparejamientos documentados, ejecute:
+
+```powershell
+Rscript scripts/01_data_analysis/r/03_validate_inputs.R
+Rscript tests/test_quality_checks.R
+```
+
+Los resúmenes actuales son descriptivos y no ponderados. Las validaciones comprueban consistencia estructural y dimensiones registradas, pero no certifican el diseño muestral ni la idoneidad del ponderador para estimaciones poblacionales.
+
+## Resultados preliminares desde las bases originales
+
+Ejecute `Rscript scripts/01_data_analysis/r/02_preliminary_raw_results.R` para reproducir los porcentajes ponderados de personas por la clasificación CASEN y el cruce intrahogar de ingreso disponible y gasto de la división CCIF 01 en la IX EPF. El cruce EPF es no ponderado, usa el ingreso imputado por hot deck y el gasto agregado de `base-gastos`; no calcula una razón de cobertura ni interpreta el gasto observado como canasta normativa.
+
+No se puede construir el mismo cruce para Argentina y Brasil: las bases EPH disponibles registran ingresos, edad y sexo, pero no gastos de consumo ni una variable de adulto equivalente; PNAD registra ingresos y no se dispone de una base POF local. CASEN y EPF tampoco se enlazan a nivel hogar porque corresponden a encuestas y períodos diferentes.
 
 ## CASEN 2024
 

@@ -63,6 +63,12 @@ output/*.csv
 /latex/*.log
 /latex/*.run.xml
 /latex/*.synctex.gz
+/presentaciones/*.aux
+/presentaciones/*.log
+/presentaciones/*.nav
+/presentaciones/*.out
+/presentaciones/*.snm
+/presentaciones/*.toc
 
 # ==========================================
 # STATA & OS SPECIFIC

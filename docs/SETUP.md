@@ -47,7 +47,26 @@ Desde la raíz del repositorio, ejecute:
 Rscript scripts/01_data_analysis/r/01_harmonize_households.R
 ```
 
-El flujo requiere los microdatos locales indicados en [DATOS.md](DATOS.md) y guarda una base RDS por país bajo `data/processed/`. En su alcance inicial, procesa CASEN 2024, PNAD Contínua 2025 (visita 1; capitales estatales) y EPH 1T2026 (Gran Buenos Aires). No calcula razones de cobertura ni combina monedas; para PNAD 1T2026 hace falta incorporar su diccionario y ponderador específicos.
+El flujo requiere los microdatos locales indicados en [DATOS.md](DATOS.md) y guarda una base RDS por país bajo `data/processed/`. En su alcance inicial, procesa CASEN 2024, PNAD Contínua 2025 (visita 1; `V1023 = 1`, tipo de área, y UF conservada) y EPH 1T2026 (Gran Buenos Aires). `V1023` no permite identificar por sí sola una ciudad o capital. No calcula razones de cobertura ni combina monedas; para PNAD 1T2026 hace falta incorporar su diccionario y ponderador específicos.
+
+Después de armonizar, ejecute los controles y pruebas desde la raíz del repositorio:
+
+```powershell
+Rscript scripts/01_data_analysis/r/03_validate_inputs.R
+Rscript tests/test_quality_checks.R
+```
+
+Los controles rechazan identificadores duplicados, valores inválidos y discrepancias en el ingreso per cápita; el validador del catálogo exige fuente, moneda, unidad, geografía y mes documentados. Un año o trimestre coincidente no se considera una correspondencia mensual validada. Los controles de rango del ponderador no certifican que sea apropiado para inferencia.
+
+### Resultados preliminares en datos locales
+
+Para reproducir el cruce de ingreso disponible con gasto de alimentos de la IX EPF chilena y las proporciones de personas según la clasificación oficial de pobreza de CASEN, ejecute:
+
+```powershell
+Rscript scripts/01_data_analysis/r/02_preliminary_raw_results.R
+```
+
+El script no cruza CASEN con EPF, ni calcula razones gasto/ingreso mientras no se verifique que sus montos comparten período de referencia. Los archivos EPH y PNAD disponibles no contienen gastos de consumo para un cruce equivalente.
 
 ### Revisión bibliográfica (R)
 
@@ -74,6 +93,17 @@ quarto render seminario-ingresos-costo-vida-latinoamerica.qmd
 ```
 
 La fuente reproducible es el `.qmd`; el `.html` es un producto generado. Algunos bloques usan microdatos locales, por lo que su ejecución depende de tener los archivos y paquetes disponibles.
+
+### Presentación (LaTeX)
+
+Desde `presentaciones/`, compile dos veces para actualizar el total de diapositivas:
+
+```powershell
+pdflatex -interaction=nonstopmode -halt-on-error presentacion-proyecto.tex
+pdflatex -interaction=nonstopmode -halt-on-error presentacion-proyecto.tex
+```
+
+El archivo fuente y el PDF resultante quedan en esa carpeta.
 
 ### Tesis (LaTeX)
 

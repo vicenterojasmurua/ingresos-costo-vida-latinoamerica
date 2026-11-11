@@ -1,3 +1,4 @@
+source("renv/activate.R")
 # ===========================================
 # Configuración del entorno R
 # Proyecto: ingresos-costo-vida-latinoamerica
