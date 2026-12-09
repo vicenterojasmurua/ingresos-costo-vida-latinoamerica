@@ -1,0 +1,44 @@
+\section{Método}
+
+El proyecto adopta un diseño cuantitativo, descriptivo y comparado de cortes transversales recientes (2024--2026). El alcance se limita a los microdatos disponibles localmente: CASEN 2024 en Chile, EPH 2T 2026 en Argentina y PNAD Contínua trimestral 3T 2026 en Brasil. No se construye un panel 2015--2025 ni se combinan las rondas como una serie temporal. La comparación se realiza dentro de cada país y documenta las diferencias en período, geografía, concepto de ingreso, unidad de canasta y diseño muestral. El entorno de desarrollo es Visual Studio Code con R y GitHub como repositorio para el control de versiones y la reproducibilidad.
+
+\subsection{Fases del Procesamiento Metodológico}
+La estrategia de análisis se estructurará en tres fases secuenciales:
+\begin{enumerate}
+    \item \textbf{Rastreo, Limpieza y Armonización}: Lectura de CASEN en \texttt{.dta}, EPH en archivos delimitados \texttt{.txt} y PNAD Contínua de ancho fijo \texttt{.txt}; identificación de hogares y conservación de ponderadores y variables de diseño muestral disponibles.
+    \item \textbf{Emparejamiento con Canastas}: Relación de CASEN con sus líneas \texttt{li}/\texttt{lp}; de EPH con CBA/CBT INDEC de abril--junio de 2026 y unidades de adulto equivalente; y de PNAD con la cesta DIEESE de septiembre de 2026 por capital. No se deflactan ni empalman series históricas.
+    \item \textbf{Análisis Estadístico}: Cálculo por país de medias, errores estándar e intervalos de confianza al 95\% mediante \texttt{survey}, cuando el diseño está identificado, junto con mediana y percentiles ponderados de la razón de cobertura. Los resultados no constituyen una clasificación entre países.
+\end{enumerate}
+
+\subsection{Operacionalización de Variables}
+\begin{itemize}
+    \item \textbf{Ingreso del Hogar}: Se conserva el concepto específico de cada fuente. Chile utiliza el ingreso monetario corregido del hogar \texttt{ymonecorh} y Argentina el Ingreso Total Familiar (\texttt{ITF}). Brasil utiliza únicamente el \textbf{Ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, suma de los ingresos efectivos de todos los trabajos declarados por integrantes; la PNAD trimestral no capta aquí pensiones, jubilaciones ni transferencias estatales. El indicador brasileño es una cota inferior de capacidad adquisitiva laboral y no se equipara al ingreso total de los otros países.
+    \item \textbf{Costo de Vida}: Medido a nivel de hogar tomando como referencia la Canasta Básica Alimentaria (CBA) y la Canasta Básica Total (CBT), indexadas mediante el comportamiento del IPC oficial de cada economía.
+    \item \textbf{Indicadores}: Razón de cobertura del hogar $R_h=Y_h/C_h$, proporción ponderada de hogares con $R_h\geq1$, media, mediana, P25 y P75. Se reportan separadamente por país y canasta.
+\end{itemize}
+
+\subsection{Fuentes de Datos: Ingresos de los Hogares}
+Para el análisis de los recursos monetarios familiares se utilizarán los microdatos primarios de las encuestas oficiales de hogares de cada país:
+\begin{itemize}
+    \item \textbf{Chile}: CASEN 2024 del Ministerio de Desarrollo Social y Familia; se utilizan \texttt{ymonecorh}, \texttt{li}, \texttt{lp}, \texttt{expr}, \texttt{varstrat} y \texttt{varunit}. La IX EPF (\texttt{base-personas-ix-epf-stata.dta} y \texttt{base-gastos-ix-epf-stata.dta}) se reserva para describir gasto observado como análisis complementario; no se convierte en canasta normativa ni se cruza con CASEN por hogar.
+    \item \textbf{Brasil}: PNAD Contínua trimestral 3T 2026 del IBGE (\texttt{PNADC\_032026.txt} y \texttt{input\_PNADC\_trimestral.txt}); se agrega \texttt{VD4020} por hogar en los códigos de las 27 capitales compatibles con DIEESE. Se emplean \texttt{V1028}, \texttt{Estrato} y \texttt{UPA}. No se usa la edición anual de visita 1 ni se interpreta \texttt{VD4020} como ingreso total familiar.
+    \item \textbf{Argentina}: EPH 2T 2026 en \texttt{usu\_hogar\_T226.txt} y \texttt{usu\_individual\_T226.txt}, limitada a Gran Buenos Aires (\texttt{REGION=1}); se mide \texttt{ITF} con \texttt{PONDIH}. Los archivos suministrados no contienen campos explícitos de estrato ni UPM; por ello, los errores estándar que usan solo ponderación no representan toda la varianza del diseño complejo EPH.
+\end{itemize}
+
+\subsection{Fuentes de Datos: Gastos, Precios y Canastas de Referencia}
+Para determinar la norma de consumo y medir la erosión del poder adquisitivo se emplearán series institucionales de precios y patrones de gasto:
+\begin{itemize}
+    \item \textbf{Chile}: Líneas oficiales \texttt{li}/\texttt{lp} contenidas en CASEN 2024. El gasto observado de la IX EPF 2021--2022 se describe por separado y no es una canasta de referencia.
+    \item \textbf{Brasil}: Cestas alimentarias DIEESE de septiembre de 2026 para las 27 capitales/distrito federal, en \texttt{exporta.xls}; Macaé se excluye por no ser capital. El valor por trabajador adulto se escala linealmente por residentes PNAD como aproximación, sin equivaler a una escala oficial de hogar.
+    \item \textbf{Argentina}: Serie mensual CBA/CBT de INDEC en \texttt{serie\_cba\_cbt.xls}; se promedian abril--junio de 2026 por adulto equivalente y se multiplican por la suma de equivalencias demográficas del hogar.
+\end{itemize}
+
+\subsection{Períodos y decisiones de la primera comparación}
+La muestra empírica comprende únicamente CASEN 2024; EPH 2T 2026, Gran Buenos Aires; y PNAD Contínua 3T 2026, 27 capitales. Para Chile, \texttt{ymonecorh} se relaciona con las líneas de hogar \texttt{li}/\texttt{lp}. Para Argentina, el ITF se contrasta con CBA/CBT mensuales de abril--junio promediadas y ajustadas por adulto equivalente. Para Brasil, se suman los ingresos personales \texttt{VD4020} por hogar y se comparan con la cesta DIEESE de septiembre por capital; el resultado es una cota inferior de capacidad adquisitiva laboral porque excluye ingresos no laborales no captados en la base trimestral. Los ponderadores son \texttt{expr}, \texttt{PONDIH} y \texttt{V1028}; se incorporan estratos/UPM cuando están disponibles. Los valores se presentan por país, en moneda local, sin rankings ni equivalencias directas entre ingreso total y laboral.
+
+\subsection{Repositorio y Control de Versiones}
+El control de versiones del código, los scripts de armonización y la documentación reproducible se gestionan centralizadamente a través del repositorio público de GitHub:
+{\raggedright\url{https://github.com/vicenterojasmurua/ingresos-costo-vida-latam-uchile}\par}
+
+\subsection{Limitaciones Metodológicas}
+Se contemplan diferencias temporales entre cortes, subdeclaración de ingresos y heterogeneidad geográfica de precios. En EPH, los archivos utilizados no incluyen identificadores explícitos de estratos y UPM; la inferencia basada únicamente en ponderadores subestima potencialmente la incertidumbre del diseño complejo. En Brasil, el ingreso laboral efectivo agregado no incluye pensiones, jubilaciones ni transferencias estatales no observadas en la edición trimestral, por lo que su cobertura alimentaria es una cota inferior. Ningún resultado estima una tendencia temporal ni una diferencia causal entre países.

@@ -1,0 +1,328 @@
+\section{Anexo II: Procesamiento y resultados preliminares de cobertura de canastas}
+\label{sec:anexo_resultados_preliminares}
+
+Este anexo documenta el análisis comparado de cortes transversales recientes utilizado para relacionar los ingresos definidos por cada encuesta con los costos de referencia de canastas en Chile, Argentina y Brasil. No se construye un panel histórico ni se comparan directamente los niveles de ingreso entre países. Chile y Argentina se miden con ingreso total del hogar; Brasil se mide con el \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, que constituye una cota inferior de capacidad adquisitiva laboral frente a la cesta alimentaria. El procesamiento se ejecuta con el script
+\texttt{scripts/01\_data\_analysis/r/05\_preliminary\_basket\_coverage.R}, mientras que los archivos agregados se encuentran en \texttt{output/tables/}.
+
+Los análisis emplean cortes disponibles en períodos distintos: CASEN 2024 para Chile, EPH del segundo trimestre de 2026 para Argentina y PNAD Contínua del tercer trimestre de 2026 para Brasil. Las bases no forman un panel simultáneo y no deben interpretarse como una medición regional a una fecha común. Además, las monedas, las unidades de equivalencia, las coberturas geográficas y los conceptos de ingreso son diferentes. En consecuencia, las cifras presentadas permiten evaluar cada país dentro de su propia fuente, pero no deben utilizarse para construir un ranking monetario o armonizado de bienestar.
+
+\subsection{Objetivo y arquitectura general del análisis}
+
+El análisis calcula de manera reproducible la razón entre el concepto de ingreso observado y el costo de referencia correspondiente, y describe su distribución dentro de cada país. Las estimaciones no constituyen una clasificación entre países.
+
+Para cada observación de hogar se calcula una razón individual de cobertura:
+\begin{equation}
+R_{h} =
+\frac{Y_{h}}{C_{h}},
+\label{eq:razon_cobertura}
+\end{equation}
+donde $Y_h$ es el ingreso mensual definido para el hogar $h$ y $C_h$ es el costo mensual de su canasta o línea de referencia. Una razón igual a uno indica que el ingreso iguala exactamente el costo de referencia; una razón mayor que uno indica una capacidad de cobertura superior al umbral, mientras que una razón menor que uno expresa una brecha entre ingresos y costo.
+
+El indicador no convierte los ingresos en una unidad monetaria común ni transforma los resultados en poder adquisitivo internacional. Tampoco implica que una razón de 8,79 tenga el mismo significado social que una razón de 4,97: ambos valores comparan magnitudes distintas, medidas con encuestas y canastas que tienen unidades y definiciones no equivalentes.
+
+Los estadísticos agregados se calcularon con las siguientes definiciones:
+\begin{equation}
+\bar{Y}_{p} =
+\frac{\sum_{h=1}^{n} w_h Y_h}{\sum_{h=1}^{n} w_h},
+\label{eq:media_ponderada}
+\end{equation}
+donde $w_h$ es el factor de expansión del hogar o el ponderador equivalente en cada fuente.
+
+Para la razón de cobertura se reportan la media ponderada, la mediana y los percentiles 25 y 75. Las medias y tasas de cobertura incluyen errores estándar e intervalos de confianza al 95\% obtenidos con linealización de Taylor mediante \texttt{survey}, incorporando estratos y UPM cuando están disponibles.
+
+La mediana ponderada corresponde al primer valor de ingreso ordenado cuya suma acumulada de ponderadores alcanza al menos la mitad del total:
+\begin{equation}
+\widetilde{Y}_{p} =
+\min \left\{
+Y_{(j)}:\sum_{k=1}^{j}w_{(k)}
+\geq \frac{\sum_{h=1}^{n}w_h}{2}
+\right\}.
+\label{eq:mediana_ponderada}
+\end{equation}
+
+Finalmente, el porcentaje ponderado de hogares que cubre el umbral se obtuvo mediante
+\begin{equation}
+P(CB \geq 1) =
+\frac{\sum_{h=1}^{n} w_h
+\mathbf{1}(R_h \geq 1)}
+{\sum_{h=1}^{n} w_h}
+\times 100,
+\label{eq:porcentaje_cobertura}
+\end{equation}
+donde $\mathbf{1}(R_h \geq 1)$ toma el valor uno si el ingreso del hogar alcanza o supera el costo de referencia y cero en caso contrario.
+
+Las funciones ponderadas se aplican después de excluir casos con ingresos negativos o no finitos, costos no positivos o ponderadores no finitos o menores o iguales a cero. Los hogares cuyo ingreso o costo no permite calcular la razón no se incorporan al resumen del país. La calidad de la inferencia depende de los identificadores muestrales realmente incluidos en cada archivo; en Argentina, la EPH no entrega estrato ni UPM explícitos en los TXT usados y los intervalos basados solo en ponderación no reproducen la varianza completa del diseño complejo.
+
+\subsection{Procesamiento de Chile: CASEN 2024}
+
+\subsubsection{Fuente y unidad de análisis}
+
+Para Chile se utilizó la Encuesta de Caracterización Socioeconómica Nacional CASEN 2024. La unidad de análisis fue el hogar. Como la base contiene registros repetidos por integrantes de una misma unidad doméstica, los registros se identificaron mediante la combinación de \texttt{folio} y \texttt{hogar}. Se comprobó que las variables utilizadas permanecieran constantes dentro de cada hogar antes de conservar una sola observación.
+
+Las variables centrales fueron:
+\begin{itemize}
+    \item \texttt{ymonecorh}: ingreso monetario corregido del hogar.
+    \item \texttt{li}: línea de indigencia o umbral asociado a la canasta básica alimentaria.
+    \item \texttt{lp}: línea de pobreza o umbral asociado a la canasta básica total.
+    \item \texttt{expr}: factor de expansión de CASEN.
+    \item \texttt{tot\_per\_h}: tamaño reportado del hogar.
+    \item \texttt{varstrat} y \texttt{varunit}: estrato y unidad primaria para estimar la varianza.
+\end{itemize}
+
+El ingreso \texttt{ymonecorh} corresponde a la medida corregida utilizada en CASEN, mientras que \texttt{li} y \texttt{lp} ya representan líneas oficiales expresadas en pesos por hogar. Por ello, no fue necesario transformar estos umbrales en una canasta distinta ni emparejar CASEN con la serie mensual de canastas publicada para 2026. Tampoco se vinculó CASEN con la IX Encuesta de Presupuestos Familiares, dado que ambas encuestas representan muestras, universos y períodos diferentes.
+
+\subsubsection{Cálculo de cobertura}
+
+La cobertura chilena se calculó como:
+\begin{equation}
+R^{\mathrm{CBA}}_h =
+\frac{Y^{\mathrm{CASEN}}_h}{LI_h}
+\qquad
+\text{y}
+\qquad
+R^{\mathrm{CBT}}_h =
+\frac{Y^{\mathrm{CASEN}}_h}{LP_h},
+\end{equation}
+donde $Y^{\mathrm{CASEN}}_h$ es \texttt{ymonecorh}, $LI_h$ es \texttt{li} y $LP_h$ es \texttt{lp}. Los ponderadores se aplicaron mediante \texttt{expr}.
+
+Después de deduplicar los hogares, quedaron 78.654 observaciones válidas. El ingreso promedio ponderado fue de 1.541.266 CLP y la mediana ponderada de 1.050.000 CLP. El costo promedio ponderado fue de 179.451 CLP para la línea alimentaria y de 269.177 CLP para la línea total.
+
+La razón promedio ponderada fue de 8,79 para la canasta alimentaria y de 5,86 para la canasta total. El 97,1\% de los hogares alcanzó o superó el umbral alimentario y el 93,2\% alcanzó o superó el umbral total. Estos porcentajes requieren una interpretación cautelosa: CASEN utiliza conceptos oficiales de pobreza de ingresos y no indican necesariamente que los hogares puedan cubrir cualquier composición de gasto observada o todas sus necesidades monetarias.
+
+\subsection{Procesamiento de Argentina: EPH 2T 2026}
+
+\subsubsection{Selección geográfica y bases utilizadas}
+
+Para Argentina se utilizaron las bases de hogares y personas de la Encuesta Permanente de Hogares del segundo trimestre de 2026. La muestra se restringió a \texttt{REGION=1}, correspondiente al Gran Buenos Aires. Esta restricción fue necesaria porque los valores mensuales CBA y CBT utilizados proceden de la zona geográfica publicada por INDEC y no pueden emparejarse automáticamente con todo el territorio nacional.
+
+Las bases de hogares y personas se enlazaron mediante la llave:
+\begin{equation}
+\mathrm{CODUSU} + \mathrm{NRO\_HOGAR}.
+\end{equation}
+Esta llave identifica el hogar dentro de la base de personas y evita confundir registros individuales pertenecientes a distintas unidades domésticas.
+
+Se conservaron los siguientes campos:
+\begin{itemize}
+    \item \texttt{CODUSU} y \texttt{NRO\_HOGAR}: identificación del hogar.
+    \item \texttt{ITF}: Ingreso Total Familiar mensual.
+    \item \texttt{PONDIH}: ponderador del hogar.
+    \item \texttt{IX\_TOT}: número de integrantes reportado por el hogar.
+    \item \texttt{CH04}: sexo de la persona.
+    \item \texttt{CH06}: edad de la persona.
+\end{itemize}
+
+Los hogares sin ponderador positivo fueron excluidos. También se excluyeron los hogares cuyo \textit{roster} individual no coincidiera con el tamaño reportado \texttt{IX\_TOT}, así como aquellos en los que no pudo asignarse una unidad de adulto equivalente por edad y sexo.
+
+Los archivos de hogares y personas suministrados no contienen identificadores explícitos para el estrato ni la unidad primaria de muestreo. En consecuencia, el cálculo de errores estándar utiliza \texttt{PONDIH} sin estratificación ni conglomeración (\texttt{ids=~1}); los intervalos deben interpretarse como aproximaciones ponderadas y no como errores de diseño completos de EPH.
+
+\subsubsection{Construcción de unidades de adulto equivalente}
+
+INDEC publica CBA y CBT por adulto equivalente. Por esa razón, no se comparó el ingreso total familiar directamente con el valor monetario por persona. El costo se ajustó a la composición demográfica de cada hogar.
+
+Primero se asignó a cada integrante el factor de equivalencia correspondiente a su edad y sexo según la tabla oficial de adulto equivalente. Luego se sumaron los factores dentro de cada hogar:
+\begin{equation}
+AE_h = \sum_{i \in h} ae_{i},
+\label{eq:adulto_equiv}
+\end{equation}
+donde $ae_i$ corresponde al coeficiente de adulto equivalente de la persona $i$.
+
+El costo individual mensual de referencia se obtuvo como el promedio de los tres meses disponibles:
+\begin{equation}
+\overline{CBA}_{abr-jun} =
+\frac{CBA_{abr} + CBA_{may} + CBA_{jun}}{3},
+\end{equation}
+\begin{equation}
+\overline{CBT}_{abr-jun} =
+\frac{CBT_{abr} + CBT_{may} + CBT_{jun}}{3}.
+\end{equation}
+El costo del hogar fue:
+\begin{equation}
+C^{CBA}_h = AE_h \times \overline{CBA}_{abr-jun},
+\qquad
+C^{CBT}_h = AE_h \times \overline{CBT}_{abr-jun}.
+\end{equation}
+
+La cobertura se definió dividiendo el \texttt{ITF} por cada costo ajustado:
+\begin{equation}
+R^{CBA}_h = \frac{ITF_h}{C^{CBA}_h},
+\qquad
+R^{CBT}_h = \frac{ITF_h}{C^{CBT}_h}.
+\end{equation}
+
+\subsubsection{Resultados argentinos}
+
+Se conservaron 1.485 hogares válidos del Gran Buenos Aires. El ingreso promedio ponderado fue de 2.171.440 ARS y la mediana ponderada de 1.650.000 ARS. El costo promedio ponderado fue de 524.953 ARS para la CBA y de 1.160.168 ARS para la CBT.
+
+La razón promedio de cobertura fue de 4,97 para la CBA y de 2,25 para la CBT. El 93,5\% de los hogares tuvo una razón igual o superior a uno respecto de la CBA, mientras que el 73,4\% alcanzó el umbral de la CBT.
+
+La diferencia entre ambos porcentajes es esperable: la CBT es más exigente que la CBA porque incorpora bienes no alimentarios y representa un umbral de pobreza total. Por ello, el porcentaje de cobertura de la CBA no puede interpretarse como suficiencia económica general.
+
+\subsection{Procesamiento de Brasil: PNAD Contínua}
+
+\subsubsection{Lectura de los microdatos y identificación geográfica}
+
+Para Brasil se procesó el archivo de texto de la PNAD Contínua correspondiente al tercer trimestre de 2026. Las posiciones de las variables se identificaron mediante el input de diseño trimestral. Se extrajeron año, trimestre, UF, código de capital, identificación de unidad primaria, vivienda y hogar, ponderador, número de residentes e ingreso laboral efectivo.
+
+Las variables utilizadas fueron:
+\begin{itemize}
+    \item \texttt{Ano} y \texttt{Trimestre}: verificación temporal del archivo.
+    \item \texttt{UF}: unidad federativa.
+    \item \texttt{Capital}: código de capital o distrito federal.
+    \item \texttt{UPA}, \texttt{V1008} y \texttt{V1014}: identificación de hogar.
+    \item \texttt{V1028}: ponderador individual/trimestral.
+    \item \texttt{V2001}: número de residentes del hogar.
+    \item \texttt{Estrato} y \texttt{UPA}: estrato y unidad primaria de muestreo.
+    \item \texttt{VD4020}: ingreso mensual efectivo de todos los trabajos.
+\end{itemize}
+
+El campo \texttt{Capital} se emparejó con una tabla cruzada de 27 capitales estatales y el Distrito Federal. No se interpretó \texttt{V1023} como identificador de capital ni se utilizó Macaé, que aparece en el archivo DIEESE pero no corresponde a una capital estatal con código compatible en PNAD.
+
+\subsubsection{Construcción del ingreso y costo del hogar}
+
+La identificación del hogar se formó con \texttt{UPA}, \texttt{V1008} y \texttt{V1014}. Dentro de cada hogar se verificaron la consistencia del ponderador, el tamaño y la ciudad.
+
+El ingreso agregado utilizado fue:
+\begin{equation}
+Y^{PNAD}_h =
+\sum_{i \in h} VD4020_i.
+\label{eq:ingreso_pnad}
+\end{equation}
+Es decir, se suma el ingreso efectivo mensual de todos los trabajos reportados por los integrantes de la unidad doméstica. Esta suma no incorpora automáticamente pensiones, jubilaciones, alquileres, beneficios u otras fuentes de ingreso familiar si no aparecen en \texttt{VD4020}.
+
+Por esa razón, el indicador brasileño se denomina \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, no ingreso total familiar. Al omitir las pensiones, jubilaciones y transferencias que la PNAD trimestral no capta, opera como una \textbf{cota inferior de capacidad adquisitiva laboral} frente a la cesta. No se compara directamente con el ITF argentino ni con el ingreso total corregido chileno (\texttt{ymonecorh}).
+
+La cesta DIEESE utilizada corresponde a septiembre de 2026 y fue emparejada con la capital del hogar. Para aproximar el costo doméstico se multiplicó el valor de la cesta por persona por el número de residentes:
+\begin{equation}
+C^{DIEESE}_h =
+\text{Cesta}_{ciudad(h)}
+\times V2001_h.
+\end{equation}
+Esta operación es una aproximación lineal de costos, no una escala oficial de equivalencia por edad y sexo. Diferentes integrantes reciben el mismo peso en el cálculo y no se introducen economías de escala.
+
+Los 47.196 hogares válidos se distribuyen entre las 27 capitales. El ingreso promedio ponderado fue de 6.533 BRL y la mediana ponderada de 3.242 BRL. El costo promedio ponderado fue de 2.066 BRL por hogar escalado por residentes.
+
+La razón promedio ponderada fue de 3,49 y el 64,3\% de los hogares presentó una razón igual o superior a uno respecto de la cesta alimentaria. La cifra no corresponde a la cobertura de una canasta total de bienes y servicios.
+
+\subsection{Agregación y resultados comparativos}
+
+El Cuadro~\ref{tab:ingresos_costos_preliminares} resume los resultados principales. Los montos permanecen en moneda local y no representan una comparación directa de ingreso real. Las razones del Cuadro~\ref{tab:cobertura_preliminar} deben interpretarse solamente dentro de la fuente que las produjo.
+
+\begin{table}[htbp]
+\centering
+\caption{Ingreso mensual y concepto de ingreso por país}
+\label{tab:ingresos_costos_preliminares}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.3cm}p{1.5cm}r p{3.4cm} p{3.5cm} r}
+\toprule
+País & Período & Hogares & Concepto de ingreso & Ingreso medio [IC95\%] & Mediana \\
+\midrule
+Chile & 2024 & 78.654 & Ingreso total corregido del hogar (\texttt{ymonecorh}) & 1.541.266 [1.518.823; 1.563.710] & 1.050.000 \\
+Argentina & 2T 2026 (abr-jun) & 1.485 & Ingreso Total Familiar (\texttt{ITF}) & 2.171.440 [2.046.930; 2.295.950] & 1.650.000 \\
+Brasil & 3T 2026 (jul-sep) & 47.196 & Ingreso laboral efectivo agregado del hogar (\texttt{VD4020}) & 6.533 [6.320; 6.746] & 3.242 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize
+\textit{Nota:} Ingresos y costos expresados en CLP, ARS y BRL según corresponda. Chile y Argentina reportan ingreso total del hogar (\texttt{ymonecorh} y \texttt{ITF}); Brasil reporta solamente el \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, no ingreso total. Por excluir pensiones, jubilaciones y transferencias no observadas en la PNAD trimestral, el indicador brasileño es una cota inferior de capacidad adquisitiva laboral frente a la cesta. Los IC95\% de medias usan el diseño disponible; en EPH se usa \texttt{PONDIH} con \texttt{ids=~1} por ausencia de estratos y UPM en los TXT, por lo que no se reproduce la varianza completa. No se comparan directamente los niveles de ingreso entre estas definiciones. Las canastas y unidades difieren entre países.
+\textit{Fuente:} Elaboración propia a partir de microdatos oficiales y de la fuente independiente DIEESE.
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Costos medios de referencia por hogar}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.7cm}p{4.3cm}p{4.3cm}}
+\toprule
+País & CBA media [IC95\%] & CBT media [IC95\%] \\
+\midrule
+Chile & 179.451 [179.050; 179.852] & 269.177 [268.575; 269.778] \\
+Argentina & 524.953 [506.109; 543.797] & 1.160.168 [1.118.522; 1.201.814] \\
+Brasil & 2.066 [2.046; 2.087] & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize Los montos están expresados en moneda local (CLP, ARS o BRL). Brasil no dispone de CBT en este emparejamiento; la cesta DIEESE se refiere a trabajador adulto y se escala linealmente por residentes.
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Razón de cobertura y porcentaje de hogares sobre el umbral}
+\label{tab:cobertura_preliminar}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.4cm}p{1.2cm}p{2.3cm}rrrp{2.8cm}}
+\toprule
+País & Canasta & Media $R_h$ [IC95\%] & P25 & Mediana & P75 & Cubre [IC95\%] \\
+\midrule
+Chile & CBA & 8{,}79 [8{,}65; 8{,}93] & 3{,}38 & 5{,}93 & 10{,}41 & 97{,}1 [97{,}0; 97{,}3]\% \\
+Chile & CBT & 5{,}86 [5{,}77; 5{,}95] & 2{,}26 & 3{,}95 & 6{,}94 & 93{,}2 [93{,}0; 93{,}4]\% \\
+Argentina & CBA & 4{,}97 [4{,}69; 5{,}25] & 2{,}16 & 3{,}47 & 5{,}92 & 93{,}5 [92{,}0; 94{,}9]\% \\
+Argentina & CBT & 2{,}25 [2{,}12; 2{,}38] & 0{,}98 & 1{,}57 & 2{,}68 & 73{,}4 [70{,}7; 76{,}2]\% \\
+Brasil & CBA & 3{,}49 [3{,}36; 3{,}61] & 0{,}48 & 1{,}75 & 3{,}82 & 64{,}3 [63{,}5; 65{,}1]\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize
+\textit{Nota:} Chile y Argentina usan ingresos totales del hogar; Brasil usa el \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, no ingreso total. Este indicador excluye pensiones, jubilaciones y transferencias no observadas en PNAD trimestral y es una cota inferior de capacidad adquisitiva laboral frente a la cesta. Brasil no cuenta con CBT en este emparejamiento. Las razones son específicas a cada país; no constituyen un ranking ni una prueba de diferencias entre definiciones de ingreso.
+\textit{Fuente:} Elaboración propia.
+\end{minipage}
+\end{table}
+
+\subsection{Desagregación brasileña por capital}
+
+La agregación brasileña puede ocultar diferencias territoriales relevantes. Por esa razón, el análisis produjo una tabla adicional con el mismo método aplicado por ciudad: ingreso promedio y mediano ponderados, cesta ponderada por hogar, razón promedio de cobertura y porcentaje ponderado de hogares sobre el umbral.
+
+El porcentaje de cobertura alimentaria osciló entre 53,6\% en Recife y 77,9\% en Palmas. Belo Horizonte alcanzó 72,2\%, São Paulo 66,9\%, Rio de Janeiro 57,4\% y Salvador 57,7\%. Estos descriptivos se basan en el \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, una cota inferior de capacidad adquisitiva laboral; muestran heterogeneidad dentro del país, pero no constituyen una clasificación concluyente de bienestar urbano. Dependen de la composición de hogares, del ponderador muestral y del precio de la cesta DIEESE en cada capital.
+
+El valor unitario de la cesta por persona varía en el período disponible entre capitales, por ejemplo desde 587,76 BRL en Aracaju hasta 922,51 BRL en São Paulo. La tabla completa se encuentra en
+\texttt{output/tables/\allowbreak
+cobertura\_dieese\_por\_capital\_3T2026.csv}.
+
+\subsection{Controles de calidad y reproducibilidad}
+
+Antes de generar los resultados se aplicaron controles de integridad. Estos controles verifican que cada hogar tenga un identificador único, que el ingreso no sea negativo, que el tamaño del hogar sea positivo, que el ponderador sea finito y positivo y que el ingreso per cápita armonizado corresponda al ingreso del hogar dividido por el número de integrantes.
+
+El proyecto además incluye un validador de catálogo de canastas que exige país, tipo de fuente, institución, URL, nombre de la medida, mes de referencia, geografía, unidad, moneda, valor, definición y fecha de descarga. Los valores deben ser positivos y el período debe expresarse como \texttt{AAAA-MM}. El archivo CSV usa \texttt{oficial} para fuentes públicas e \texttt{independiente} para fuentes como DIEESE.
+
+Sin embargo, estos controles son de consistencia técnica. No prueban por sí solos que un ponderador sea apropiado para inferencia poblacional ni sustituyen la revisión de la documentación metodológica de cada encuesta. Tampoco verifican automáticamente que la correspondencia mensual entre ingreso y costo sea adecuada. Por ello, el período y la unidad de cada observación deben revisarse en forma documental antes de cualquier análisis comparado.
+
+El flujo puede repetirse desde la raíz del repositorio mediante:
+\begin{sloppypar}
+\begin{verbatim}
+Rscript scripts/01_data_analysis/r/05_preliminary_basket_coverage.R
+\end{verbatim}
+\end{sloppypar}
+El script exige que los microdatos originales estén disponibles en sus rutas locales y genera las tablas agregadas de cobertura. Los microdatos no se distribuyen en el repositorio.
+
+\subsection{Interpretación de los resultados}
+
+Los resultados sugieren que el umbral alimentario presenta una mayor proporción de cobertura que el umbral total disponible en Chile y Argentina. Esta diferencia es metodológicamente esperable, dado que una canasta alimentaria representa menos componentes de consumo que una canasta básica total.
+
+El caso chileno muestra cobertura muy alta respecto de \texttt{li} y \texttt{lp}, pero no puede interpretarse automáticamente como ausencia de precariedad. Las líneas oficiales incorporan umbrales específicos y no necesariamente capturan otros gastos esenciales, condiciones de vivienda, deuda, salud o variaciones regionales de precios. Además, \texttt{ymonecorh} es una medida específica de ingreso corregido y no es equivalente a todos los conceptos monetarios considerados en las demás encuestas.
+
+El caso argentino muestra una gran reducción de cobertura al pasar de la CBA a la CBT: el porcentaje supera el 93\% para la CBA, pero cae a 73,4\% para la CBT. Esto indica que el costo total exige una mayor capacidad de ingreso y que el análisis debe distinguir ambas dimensiones. La restricción a Gran Buenos Aires impide generalizar el resultado a todas las regiones argentinas.
+
+El caso brasileño presenta menor porcentaje de cobertura respecto de su referencia alimentaria, pero también utiliza el concepto más limitado de ingreso y una fuente independiente de cesta. Por esta razón, no sería válido afirmar que 64,3\% representa una pobreza comparable con el 93,5\% argentino o el 97,1\% chileno. Además, la cesta brasileña no tiene la misma definición institucional que las canastas oficiales chilenas o argentinas.
+
+\subsection{Limitaciones centrales}
+
+Las principales limitaciones de la estimación son las siguientes:
+\begin{enumerate}
+    \item \textbf{No simultaneidad temporal:} los períodos nacionales son 2024 y 2026 y no forman una medición regional simultánea.
+    \item \textbf{Heterogeneidad de ingreso:} Chile utiliza ingreso corregido del hogar, Argentina ITF y Brasil ingreso efectivo laboral agregado. Las diferencias de cobertura pueden reflejar los conceptos utilizados más que solo el nivel real de bienestar.
+    \item \textbf{Geografías distintas:} Chile presenta cobertura nacional de CASEN, Argentina se restringe a Gran Buenos Aires y Brasil se limita a capitales/distrito federal con cesta DIEESE.
+    \item \textbf{Unidades de canasta distintas:} Chile usa líneas por hogar ya ajustadas oficialmente, Argentina adulto equivalente y Brasil persona multiplicada por residentes sin escala oficial de equivalencia.
+    \item \textbf{Fuente brasileña independiente:} DIEESE no constituye una canasta oficial nacional equivalente a CBA/CBT; su cobertura es específica de capitales.
+    \item \textbf{Disponibilidad desigual del diseño:} Chile y Brasil cuentan con estratos y UPM en las bases usadas. Los TXT EPH suministrados no incluyen identificadores explícitos de estrato y UPM; sus intervalos basados solo en ponderación no representan la varianza completa del diseño complejo.
+    \item \textbf{Ingreso monetario incompleto:} el ejercicio no incorpora de manera comparable todas las transferencias, pensiones, ayudas sociales y ingresos no monetarios.
+    \item \textbf{Exclusión de deuda y variación regional:} el indicador no registra obligaciones financieras ni diferencias intraurbanas de precios que puedan modificar la capacidad efectiva de pago.
+\end{enumerate}
+
+En consecuencia, la razón de cobertura constituye un indicador descriptivo dentro de cada observación país--periodo--canasta. La media, los intervalos y los percentiles se interpretan de manera independiente por país y no forman una medida armonizada de bienestar ni una estimación de tendencias históricas.

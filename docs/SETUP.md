@@ -4,7 +4,7 @@
 
 - Windows, macOS o Linux.
 - Git.
-- R 4.3 o posterior y los paquetes fijados en `renv.lock`.
+- R 4.6.1 (versión registrada en `renv.lock`) y los paquetes fijados allí.
 - Stata 17 para el procesamiento CASEN existente.
 - Quarto y una distribución de LaTeX (con `latexmk` y Biber) para los productos editoriales.
 
@@ -47,7 +47,7 @@ Desde la raíz del repositorio, ejecute:
 Rscript scripts/01_data_analysis/r/01_harmonize_households.R
 ```
 
-El flujo requiere los microdatos locales indicados en [DATOS.md](DATOS.md) y guarda una base RDS por país bajo `data/processed/`. En su alcance inicial, procesa CASEN 2024, PNAD Contínua 2025 (visita 1; `V1023 = 1`, tipo de área, y UF conservada) y EPH 1T2026 (Gran Buenos Aires). `V1023` no permite identificar por sí sola una ciudad o capital. No calcula razones de cobertura ni combina monedas; para PNAD 1T2026 hace falta incorporar su diccionario y ponderador específicos.
+El flujo requiere los archivos locales indicados en [DATOS.md](DATOS.md) y guarda una base RDS por país bajo `data/processed/`. Su alcance empírico es CASEN 2024, EPH 2T 2026 (Gran Buenos Aires, `REGION=1`) y PNAD Contínua trimestral 3T 2026 (`PNADC_032026.txt`), limitada a los códigos de las 27 capitales compatibles con DIEESE. Brasil se armoniza como ingreso laboral efectivo agregado del hogar (`VD4020`), no como ingreso total. No se procesan archivos anuales de visita 1.
 
 Después de armonizar, ejecute los controles y pruebas desde la raíz del repositorio:
 
@@ -60,13 +60,34 @@ Los controles rechazan identificadores duplicados, valores inválidos y discrepa
 
 ### Resultados preliminares en datos locales
 
-Para reproducir el cruce de ingreso disponible con gasto de alimentos de la IX EPF chilena y las proporciones de personas según la clasificación oficial de pobreza de CASEN, ejecute:
+Para reproducir los descriptivos de CASEN 2024 y el análisis complementario de gasto observado en la IX EPF chilena, ejecute:
 
 ```powershell
 Rscript scripts/01_data_analysis/r/02_preliminary_raw_results.R
 ```
 
-El script no cruza CASEN con EPF, ni calcula razones gasto/ingreso mientras no se verifique que sus montos comparten período de referencia. Los archivos EPH y PNAD disponibles no contienen gastos de consumo para un cruce equivalente.
+La IX EPF se limita a describir gasto observado y no se transforma en canasta normativa ni se combina con CASEN por hogar. Los archivos EPH y PNAD disponibles no contienen gastos de consumo para un cruce equivalente.
+
+### Cobertura de canastas 2024–2026
+
+Ejecute `Rscript scripts/01_data_analysis/r/05_preliminary_basket_coverage.R` para calcular tasas y promedios con errores estándar e intervalos al 95 % mediante `survey`. CASEN incorpora `varstrat` y `varunit`; PNAD, `Estrato` y `UPA`. Los TXT EPH suministrados no contienen identificadores explícitos de estrato y UPM, por lo que su varianza usa ponderación sin conglomeración ni estratificación y debe interpretarse como aproximada. Los resultados incluyen media, mediana, P25 y P75 de la razón de cobertura. Las estimaciones brasileñas son de ingreso laboral efectivo agregado del hogar (`VD4020`), cota inferior de capacidad adquisitiva laboral; se reportan separadas del ingreso total de Chile y Argentina.
+
+### Estadísticos para la tesis de avance
+
+Desde la raíz del repositorio, ejecute:
+
+```powershell
+Rscript scripts/01_data_analysis/r/04_advance_descriptive_statistics.R
+```
+
+Este flujo requiere CASEN 2024, las bases de personas y gastos de la IX EPF, y los paquetes `haven`, `survey` y `tidyselect`. Genera CSV agregados en `output/tables/avance_*.csv` y el capítulo `SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/capitulos/08_resultados_exploratorios.tex`. Luego compile el documento desde su propia carpeta:
+
+```powershell
+cd SEMINARIO_GRADO_VICENTE_ROJAS_MURUA
+latexmk -pdf -interaction=nonstopmode -halt-on-error SEMINARIO_GRADO_VICENTE_ROJAS_MURUA.tex
+```
+
+El análisis es exploratorio: no estima cobertura de canasta, no combina CASEN con EPF y no convierte el gasto observado de EPF en una canasta normativa.
 
 ### Revisión bibliográfica (R)
 
@@ -82,7 +103,7 @@ El script necesita los registros `wos_*.bib` en `data/raw/bib_raw/`. Después de
 source("scripts/00_lit_review/02_prisma_flowchart.R")
 ```
 
-El diagrama actual es preliminar: informa el filtrado automatizado de WoS, pero no incorpora aún la revisión manual a texto completo ni un número final de estudios incluidos.
+El diagrama reporta 56 estudios WoS incluidos y 19 documentos de literatura gris, para un total de 75 textos. El Anexo I de la tesis concilia estos mismos conteos.
 
 ### Presentación (Quarto)
 
@@ -111,6 +132,15 @@ Abra `latex/main.tex` con LaTeX Workshop o compile desde `latex/`:
 
 ```powershell
 latexmk -pdf main.tex
+```
+
+Si `latexmk` no puede ejecutarse porque falta Perl, compile desde `latex/` en este orden:
+
+```powershell
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+biber main
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 Los archivos auxiliares de compilación se regeneran y están excluidos de Git. Mantenga los capítulos `.tex`, la bibliografía, las figuras y el PDF final que desee distribuir.

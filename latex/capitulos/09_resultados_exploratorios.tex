@@ -1,0 +1,60 @@
+\section{Resultados preliminares por país}
+\label{sec:resultados_preliminares}
+
+Esta sección presenta estadísticos descriptivos preliminares de los ingresos de los hogares y los costos de las canastas de referencia en Chile, Argentina y Brasil. Los resultados se expresan en montos nominales mensuales en moneda local; las razones de cobertura y sus distribuciones se presentan separadamente y se interpretan dentro de cada país, sin forzar conversiones monetarias entre economías.
+
+Los promedios ponderados de ingreso y costo incluyen errores estándar e intervalos de confianza al 95\% calculados con el diseño muestral disponible. Las medianas de ingreso son ponderadas. Debido a que las fuentes difieren en su período de levantamiento, cobertura geográfica, definición operativa del ingreso y unidad de equivalencia de la canasta, las cifras de cada país deben interpretarse de manera independiente.
+
+\begin{table}[htbp]
+\centering
+\caption{Ingreso mensual y concepto de ingreso por país}
+\label{tab:resultados_preliminares_pais}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.3cm}p{1.5cm}r p{3.4cm} p{3.5cm} r}
+\toprule
+País & Período & Hogares & Concepto de ingreso & Ingreso medio [IC95\%] & Mediana \\
+\midrule
+Chile & 2024 & 78.654 & Ingreso total corregido del hogar (\texttt{ymonecorh}) & 1.541.266 [1.518.823; 1.563.710] & 1.050.000 \\
+Argentina & 2T 2026 (abr--jun) & 1.485 & Ingreso Total Familiar (\texttt{ITF}) & 2.171.440 [2.046.930; 2.295.950] & 1.650.000 \\
+Brasil & 3T 2026 (jul--sep) & 47.196 & Ingreso laboral efectivo agregado del hogar (\texttt{VD4020}) & 6.533 [6.320; 6.746] & 3.242 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+\begin{minipage}{0.98\linewidth}
+\footnotesize \textit{Nota:} Todos los montos están expresados en valores nominales mensuales en la moneda local de cada país (CLP para Chile, ARS para Argentina y BRL para Brasil). Los intervalos de confianza se refieren a los promedios, no a las medianas; se estiman con el diseño muestral disponible. En EPH se usa \texttt{PONDIH} con \texttt{ids=~1}, ya que los TXT públicos suministrados no identifican estratos ni UPM y el intervalo no reproduce la varianza completa del diseño.
+\textbf{Chile:} Datos de CASEN 2024; corresponde al ingreso monetario corregido del hogar (\texttt{ymonecorh}) y a los valores promedio por hogar de las líneas oficiales de pobreza extrema (\texttt{li}) y pobreza total (\texttt{lp}). 
+\textbf{Argentina:} Datos de la EPH (2T 2026) restringidos al aglomerado Gran Buenos Aires; reporta el Ingreso Total Familiar (ITF) y el promedio trimestral de las canastas CBA y CBT del INDEC ajustadas por las unidades de adulto equivalente de cada hogar. 
+\textbf{Brasil:} Datos de la PNAD Contínua (3T 2026) correspondientes a las 27 capitales estatales; se reporta el \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})}, suma del ingreso mensual efectivo de todos los trabajos, y el costo DIEESE de septiembre de 2026 escalado por residentes (\texttt{V2001}). No es ingreso total: excluye pensiones, jubilaciones y transferencias no captadas por el archivo trimestral, por lo que funciona como cota inferior de capacidad adquisitiva laboral. No se compara directamente con el ingreso total de Chile y Argentina. El umbral total no está disponible para Brasil en esta fuente.
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Costos medios de referencia por hogar}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.7cm}p{4.3cm}p{4.3cm}}
+\toprule
+País & CBA media [IC95\%] & CBT media [IC95\%] \\
+\midrule
+Chile & 179.451 [179.050; 179.852] & 269.177 [268.575; 269.778] \\
+Argentina & 524.953 [506.109; 543.797] & 1.160.168 [1.118.522; 1.201.814] \\
+Brasil & 2.066 [2.046; 2.087] & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+\begin{minipage}{0.98\linewidth}
+\footnotesize \textit{Nota:} Montos nominales mensuales en moneda local. Brasil no dispone de CBT en este emparejamiento; la cesta DIEESE se refiere a trabajador adulto y se escala linealmente por residentes.
+\end{minipage}
+\end{table}
+
+\par\vspace{4pt}
+
+Respecto a las particularidades operativas de cada estimación nacional, se destacan tres precisiones necesarias para la lectura de la Tabla~\ref{tab:resultados_preliminares_pais}:
+
+\begin{itemize}
+    \item \textbf{Chile:} Las líneas de referencia (\texttt{li} y \texttt{lp}) incorporan las escalas de equivalencia oficiales definidas por el Ministerio de Desarrollo Social y Familia según el tamaño del hogar, reflejando directamente el umbral normativo aplicable a cada unidad doméstica en 2024.
+    \item \textbf{Argentina:} Dado que el INDEC publica los valores de la CBA y la CBT por adulto equivalente, el costo de referencia por hogar se obtuvo multiplicando el promedio de abril a junio de 2026 por la suma de unidades de adulto equivalente de los integrantes de cada hogar según su sexo y edad.
+    \item \textbf{Brasil:} El \textbf{ingreso laboral efectivo agregado del hogar (\texttt{VD4020})} excluye pensiones y transferencias estatales no capturadas en la entrega trimestral; es una cota inferior de capacidad adquisitiva laboral y no equivale al ingreso total de Chile y Argentina. En el emparejamiento se excluye Macaé por no corresponder a una capital estatal en la codificación de PNAD Contínua.
+\end{itemize}

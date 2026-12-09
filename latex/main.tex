@@ -24,21 +24,38 @@
 \addbibresource{../refs/references.bib} 
 
 \usepackage{amsmath} % Permite usar \text{} dentro de fórmulas matemáticas
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
 
 \begin{document}
 
 % Inclusión modular de capítulos
 \input{./capitulos/00_portada.tex}
+\clearpage
+\tableofcontents
+\clearpage
 \input{./capitulos/01_introduccion.tex}
-\input{./capitulos/02_antecedentes.tex}
-\input{./capitulos/03_marco_teorico.tex}
-\input{./capitulos/04_problematizacion.tex}
-\input{./capitulos/05_objetivos.tex}
-\input{./capitulos/06_metodo.tex}
-\input{./capitulos/07_equipo_de_proyecto.tex}
-\input{./capitulos/08_anexo_1_reporte.tex}
-\input{./capitulos/09_anexo_2_material_visual.tex}
+\input{./capitulos/02_antecedentes_historicos.tex}
+\input{./capitulos/03_antecedentes_empiricos.tex}
+\input{./capitulos/04_estado_del_arte.tex}
+\input{./capitulos/05_problematizacion.tex}
+\input{./capitulos/06_marco_teorico.tex}
+\input{./capitulos/07_objetivos.tex}
+\input{./capitulos/08_metodo.tex}
+% \input{./capitulos/09_resultados_exploratorios.tex}
+% \input{./capitulos/10_resultados_cobertura_comparada.tex}
+% \input{./capitulos/11_equipo_de_proyecto.tex}
 
-% Lista de referencias bibliográficas
-\printbibliography
+% Bibliografía ANTES de los anexos
+\clearpage
+\printbibliography[heading=bibintoc, title={Bibliografía}]
+
+% Anexos al final del documento
+\clearpage
+\appendix
+\input{capitulos/12_anexo_1_reporte_revision_bibliografica.tex}
+
+\clearpage
+\input{capitulos/13_anexo_2_resultados_preliminares.tex}
+
 \end{document}

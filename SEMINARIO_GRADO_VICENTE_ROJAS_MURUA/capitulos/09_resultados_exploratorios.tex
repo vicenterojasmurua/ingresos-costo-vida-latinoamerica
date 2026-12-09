@@ -1,0 +1,38 @@
+\section{Resultados preliminares por país}
+\label{sec:resultados_preliminares}
+
+Esta sección presenta los estadísticos descriptivos preliminares de los ingresos monetarios de los hogares y el costo de las canastas básicas de referencia para Chile, Argentina y Brasil. Con el propósito de resguardar el rigor metodológico en esta primera etapa exploratoria, los resultados se reportan exclusivamente en sus montos mensuales nominales en moneda local, sin calcular aún razones de cobertura ni forzar conversiones monetarias entre economías.
+
+Las estimaciones de ingresos se calculan a nivel de hogar aplicando los factores de expansión muestral correspondientes a cada encuesta (\texttt{expr} para Chile, \texttt{PONDIH} para Argentina y \texttt{V1028} para Brasil). Debido a que las fuentes difieren en su período de levantamiento, cobertura geográfica, definición operativa del ingreso y unidad de equivalencia de la canasta, las cifras de cada país deben interpretarse de manera independiente.
+
+\begin{table}[htbp]
+\centering
+\caption{Ingresos mensuales de los hogares y costo de canastas de referencia por país}
+\label{tab:resultados_preliminares_pais}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.9cm}p{2.5cm}rrrrr}
+\toprule
+País & Período & \shortstack{Hogares\\(muestra)} & \shortstack{Ingreso\\promedio} & \shortstack{Ingreso\\mediano} & \shortstack{Canasta\\alimentaria} & \shortstack{Canasta\\total} \\
+\midrule
+Chile & 2024 & 78.654 & 1.541.266 & 1.050.000 & 179.451 & 269.177 \\
+Argentina & 2T 2026 (abr--jun) & 1.485 & 2.171.440 & 1.650.000 & 524.953 & 1.160.168 \\
+Brasil & 3T 2026 (jul--sep) & 47.196 & 6.533 & 3.242 & 2.066 & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+\begin{minipage}{0.98\linewidth}
+\footnotesize \textit{Nota:} Todos los montos están expresados en valores nominales mensuales en la moneda local de cada país (CLP para Chile, ARS para Argentina y BRL para Brasil). 
+\textbf{Chile:} Datos de CASEN 2024; corresponde al ingreso monetario corregido del hogar (\texttt{ymonecorh}) y a los valores promedio por hogar de las líneas oficiales de pobreza extrema (Canasta Básica Alimentaria, \texttt{li}) y pobreza total (Canasta Básica Total, \texttt{lp}). 
+\textbf{Argentina:} Datos de la EPH (2T 2026) restringidos al aglomerado Gran Buenos Aires; reporta el Ingreso Total Familiar (ITF) y el promedio trimestral de las canastas CBA y CBT del INDEC ajustadas por las unidades de adulto equivalente de cada hogar. 
+\textbf{Brasil:} Datos de la PNAD Contínua (3T 2026) correspondientes a las 27 capitales estatales; al no disponerse de ingreso total domiciliario en el archivo trimestral, se reporta la suma del ingreso laboral efectivo de todos los trabajos (\texttt{VD4020}) por hogar y el valor de la cesta básica alimentaria de DIEESE (septiembre de 2026) multiplicado por el número de residentes (\texttt{V2001}). El umbral de canasta total no está disponible para Brasil en esta fuente.
+\end{minipage}
+\end{table}
+
+Respecto a las particularidades operativas de cada estimación nacional, se destacan tres precisiones necesarias para la lectura de la Tabla~\ref{tab:resultados_preliminares_pais}:
+
+\begin{itemize}
+    \item \textbf{Chile:} Las líneas de referencia (\texttt{li} y \texttt{lp}) incorporan las escalas de equivalencia oficiales definidas por el Ministerio de Desarrollo Social y Familia según el tamaño del hogar, reflejando directamente el umbral normativo aplicable a cada unidad doméstica en 2024.
+    \item \textbf{Argentina:} Dado que el INDEC publica los valores de la CBA y la CBT por adulto equivalente, el costo de referencia por hogar se obtuvo multiplicando el promedio de abril a junio de 2026 por la suma de unidades de adulto equivalente de los integrantes de cada hogar según su sexo y edad.
+    \item \textbf{Brasil:} El indicador de ingresos representa un aproximado (\textit{proxy}) del ingreso laboral del hogar, excluyendo pensiones y transferencias estatales no capturadas en la variable \texttt{VD4020} de la entrega trimestral. Asimismo, en el emparejamiento territorial con las canastas de DIEESE se excluyó el municipio de Macaé por no corresponder a una capital estatal en la codificación de la PNAD Contínua.
+\end{itemize}

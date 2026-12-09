@@ -1,0 +1,52 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{3}{section.1}%
+\contentsline {section}{\numberline {2}Antecedentes Históricos}{5}{section.2}%
+\contentsline {section}{\numberline {3}Antecedentes Empíricos}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}i. Mercado de trabajo, políticas salariales y dinámicas inflacionarias}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}ii. Protección social, transferencias monetarias y amortiguación de la pobreza}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}iii. Desigualdad estructural, concentración de la riqueza y movilidad social}{9}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Estado del Arte}{11}{section.4}%
+\contentsline {section}{\numberline {5}Problematización}{12}{section.5}%
+\contentsline {section}{\numberline {6}Marco Teórico}{13}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Perspectiva Crítica: Materialismo Histórico y Economía Marxista}{13}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}El Debate Teórico: La Teoría Marxista en Diálogo Crítico con las Escuelas del Pensamiento Económico}{14}{subsection.6.2}%
+\contentsline {subsubsection}{\numberline {6.2.1}El antecedente clásico: Smith, Ricardo y el precio de subsistencia}{14}{subsubsection.6.2.1}%
+\contentsline {subsubsection}{\numberline {6.2.2}La ruptura neoclásica y la Escuela Austríaca: utilidad subjetiva versus teoría del valor-trabajo}{15}{subsubsection.6.2.2}%
+\contentsline {subsubsection}{\numberline {6.2.3}La perspectiva keynesiana: rigidez salarial, demanda efectiva y mediación estatal}{16}{subsubsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.3}Síntesis Analítica para el Cono Sur}{16}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Objetivos y Preguntas de Investigación}{17}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Preguntas de Investigación}{17}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Objetivos}{17}{subsection.7.2}%
+\contentsline {section}{\numberline {8}Método}{18}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Fases del Procesamiento Metodológico}{18}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Operacionalización de Variables}{19}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Fuentes de Datos: Ingresos de los Hogares}{19}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Fuentes de Datos: Gastos, Precios y Canastas de Referencia}{20}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Períodos y decisiones de la primera comparación}{20}{subsection.8.5}%
+\contentsline {subsection}{\numberline {8.6}Repositorio y Control de Versiones}{21}{subsection.8.6}%
+\contentsline {subsection}{\numberline {8.7}Limitaciones Metodológicas}{21}{subsection.8.7}%
+\contentsline {section}{Bibliografía}{22}{section*.2}%
+\contentsline {section}{\numberline {A}Anexo I: Reporte de Estrategia Híbrida de Revisión Bibliográfica}{29}{appendix.Alph1}%
+\contentsline {subsection}{\numberline {A.1}Justificación de la Búsqueda y Cadenas de Consulta}{29}{subsection.Alph1.1}%
+\contentsline {subsubsection}{\numberline {A.1.1}Búsqueda Complementaria Regional (SciELO, Redalyc, Dialnet y Google Académico)}{30}{subsubsection.Alph1.1.1}%
+\contentsline {subsection}{\numberline {A.2}Criterios de Selección, Inclusión y Exclusión}{31}{subsection.Alph1.2}%
+\contentsline {subsection}{\numberline {A.3}Limitaciones de Búsqueda y Sesgos Identificados}{31}{subsection.Alph1.3}%
+\contentsline {subsection}{\numberline {A.4}Necesidad y Criterios de Integración de Literatura Gris Institucional}{32}{subsection.Alph1.4}%
+\contentsline {subsection}{\numberline {A.5}Procesamiento Algorítmico y Filtrado}{32}{subsection.Alph1.5}%
+\contentsline {section}{\numberline {B}Anexo II: Procesamiento y resultados preliminares de cobertura de canastas}{35}{appendix.Alph2}%
+\contentsline {subsection}{\numberline {B.1}Objetivo y arquitectura general del análisis}{35}{subsection.Alph2.1}%
+\contentsline {subsection}{\numberline {B.2}Procesamiento de Chile: CASEN 2024}{37}{subsection.Alph2.2}%
+\contentsline {subsubsection}{\numberline {B.2.1}Fuente y unidad de análisis}{37}{subsubsection.Alph2.2.1}%
+\contentsline {subsubsection}{\numberline {B.2.2}Cálculo de cobertura}{37}{subsubsection.Alph2.2.2}%
+\contentsline {subsection}{\numberline {B.3}Procesamiento de Argentina: EPH 2T 2026}{38}{subsection.Alph2.3}%
+\contentsline {subsubsection}{\numberline {B.3.1}Selección geográfica y bases utilizadas}{38}{subsubsection.Alph2.3.1}%
+\contentsline {subsubsection}{\numberline {B.3.2}Construcción de unidades de adulto equivalente}{39}{subsubsection.Alph2.3.2}%
+\contentsline {subsubsection}{\numberline {B.3.3}Resultados argentinos}{40}{subsubsection.Alph2.3.3}%
+\contentsline {subsection}{\numberline {B.4}Procesamiento de Brasil: PNAD Contínua}{40}{subsection.Alph2.4}%
+\contentsline {subsubsection}{\numberline {B.4.1}Lectura de los microdatos y identificación geográfica}{40}{subsubsection.Alph2.4.1}%
+\contentsline {subsubsection}{\numberline {B.4.2}Construcción del ingreso y costo del hogar}{41}{subsubsection.Alph2.4.2}%
+\contentsline {subsection}{\numberline {B.5}Agregación y resultados comparativos}{42}{subsection.Alph2.5}%
+\contentsline {subsection}{\numberline {B.6}Desagregación brasileña por capital}{43}{subsection.Alph2.6}%
+\contentsline {subsection}{\numberline {B.7}Controles de calidad y reproducibilidad}{43}{subsection.Alph2.7}%
+\contentsline {subsection}{\numberline {B.8}Interpretación de los resultados}{44}{subsection.Alph2.8}%
+\contentsline {subsection}{\numberline {B.9}Limitaciones centrales}{45}{subsection.Alph2.9}%

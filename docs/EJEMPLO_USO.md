@@ -21,7 +21,7 @@ Desde la raíz del repositorio, con los microdatos locales y las dependencias re
 Rscript scripts/01_data_analysis/r/01_harmonize_households.R
 ```
 
-El script guarda una base RDS por país en `data/processed/{chile,brasil,argentina}/`. La salida incluye ingresos mensuales, tamaño del hogar, ingreso per cápita, ponderador, período y ámbito geográfico; los identificadores y datos procesados permanecen locales. Brasil se limita a PNAD 2025, visita 1, con `V1023 = 1` y UF; ese valor identifica un tipo de área, no una ciudad por sí solo. Argentina se limita a Gran Buenos Aires. No se estima cobertura de canastas hasta verificar una fuente de costo compatible. Consulte [DATOS.md](DATOS.md) antes de interpretar estas salidas.
+El script guarda una base RDS por país en `data/processed/{chile,brasil,argentina}/`. La salida incluye ingresos mensuales, tamaño del hogar, ingreso per cápita, ponderador, período, diseño muestral disponible y ámbito geográfico; los identificadores y datos procesados permanecen locales. El alcance es CASEN 2024, EPH 2T 2026 en Gran Buenos Aires y PNAD Contínua trimestral 3T 2026 en las 27 capitales compatibles con DIEESE. En Brasil se agrega `VD4020` por hogar como ingreso laboral efectivo, no como ingreso total, porque la PNAD trimestral no capta pensiones ni transferencias estatales. Consulte [DATOS.md](DATOS.md) antes de interpretar estas salidas.
 
 Para comprobar la integridad y los emparejamientos documentados, ejecute:
 
@@ -30,7 +30,7 @@ Rscript scripts/01_data_analysis/r/03_validate_inputs.R
 Rscript tests/test_quality_checks.R
 ```
 
-Los resúmenes actuales son descriptivos y no ponderados. Las validaciones comprueban consistencia estructural y dimensiones registradas, pero no certifican el diseño muestral ni la idoneidad del ponderador para estimaciones poblacionales.
+Los resúmenes de armonización son descriptivos; el análisis de cobertura posterior usa `survey` para calcular errores estándar e intervalos del 95 % con el diseño disponible. En EPH, los archivos suministrados no identifican estratos ni UPM, por lo que sus intervalos no reproducen la varianza completa del diseño.
 
 ## Resultados preliminares desde las bases originales
 

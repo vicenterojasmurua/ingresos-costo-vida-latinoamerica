@@ -1,5 +1,5 @@
 # Armoniza una fila por hogar con ingreso, tamaño y ponderador de cada encuesta.
-required_packages <- c("dplyr", "haven", "readr", "readxl", "tidyselect")
+required_packages <- c("dplyr", "haven", "readr", "tidyselect")
 missing_packages <- required_packages[
   !vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)
 ]
@@ -103,7 +103,9 @@ make_households <- function(
   income_monthly,
   household_size,
   weight,
-  income_concept
+  income_concept,
+  stratum = NULL,
+  psu = NULL
 ) {
   income_monthly <- to_numeric(income_monthly, "income_monthly")
   household_size <- to_numeric(household_size, "household_size")
@@ -144,6 +146,16 @@ make_households <- function(
     household_income_pc_monthly =
       income_monthly[valid] / household_size[valid],
     survey_weight = weight[valid],
+    survey_stratum = if (is.null(stratum)) {
+      rep(NA_character_, sum(valid))
+    } else {
+      as.character(stratum[valid])
+    },
+    survey_psu = if (is.null(psu)) {
+      rep(NA_character_, sum(valid))
+    } else {
+      as.character(psu[valid])
+    },
     income_concept = income_concept,
     stringsAsFactors = FALSE
   )
@@ -183,15 +195,20 @@ read_haven_source <- function(path, variables) {
 
 casen <- read_haven_source(
   file.path(project_root, "data", "raw", "chile", "casen_2024.dta"),
-  c("folio", "region", "expr", "ytotcorh", "numper")
+  c(
+    "folio", "hogar", "region", "expr", "ymonecorh", "tot_per_h",
+    "varstrat", "varunit"
+  )
 )
 casen_households_raw <- one_row_per_household(
   data.frame(
-    household_id = paste(casen$region, casen$folio, sep = "-"),
+    household_id = paste(casen$folio, casen$hogar, sep = "-"),
     region = casen$region,
-    income_monthly = casen$ytotcorh,
-    household_size = casen$numper,
+    income_monthly = casen$ymonecorh,
+    household_size = casen$tot_per_h,
     weight = casen$expr,
+    varstrat = casen$varstrat,
+    varunit = casen$varunit,
     stringsAsFactors = FALSE
   ),
   "CASEN"
@@ -210,110 +227,156 @@ casen_households <- make_households(
   income_monthly = casen_households_raw$income_monthly,
   household_size = casen_households_raw$household_size,
   weight = casen_households_raw$weight,
-  income_concept = "Ingreso total corregido del hogar (ytotcorh)"
+  income_concept = "Ingreso monetario corregido del hogar (ymonecorh)",
+  stratum = casen_households_raw$varstrat,
+  psu = casen_households_raw$varunit
 )
 save_households(casen_households, "chile")
 rm(casen, casen_households_raw, casen_households)
 
-argentina <- read_haven_source(
-  file.path(project_root, "data", "raw", "argentina", "usu_hogar_T126.dta"),
-  c("codusu", "nro_hogar", "region", "pondih", "itf", "ix_tot")
+argentina_path <- required_file(file.path(
+  project_root, "data", "raw", "argentina", "usu_hogar_T226.txt"
+))
+argentina <- readr::read_delim(
+  argentina_path,
+  delim = ";",
+  col_types = readr::cols(.default = readr::col_character()),
+  na = c("", "NA"),
+  trim_ws = TRUE,
+  show_col_types = FALSE,
+  progress = interactive()
 )
-arg_region <- to_numeric(argentina$region, "region")
+require_columns(
+  argentina,
+  c("CODUSU", "NRO_HOGAR", "REGION", "PONDIH", "ITF", "IX_TOT"),
+  argentina_path
+)
+arg_region <- to_numeric(argentina$REGION, "REGION")
 argentina <- argentina[!is.na(arg_region) & arg_region == 1, , drop = FALSE]
 arg_households <- make_households(
   country = "Argentina",
   survey = "EPH",
-  period = "2026-T1",
+  period = "2026-T2",
   currency = "ARS",
-  household_id = paste(argentina$codusu, argentina$nro_hogar, sep = "-"),
-  geography = rep("Gran Buenos Aires (EPH, REGION=01)", nrow(argentina)),
-  income_monthly = argentina$itf,
-  household_size = argentina$ix_tot,
-  weight = argentina$pondih,
+  household_id = paste(argentina$CODUSU, argentina$NRO_HOGAR, sep = "-"),
+  geography = rep("Gran Buenos Aires (EPH, REGION=1)", nrow(argentina)),
+  income_monthly = argentina$ITF,
+  household_size = argentina$IX_TOT,
+  weight = argentina$PONDIH,
   income_concept = "Ingreso total familiar (ITF)"
 )
 save_households(arg_households, "argentina")
 rm(argentina, arg_region, arg_households)
 
-pnad_archive <- required_file(file.path(
-  project_root, "data", "raw", "brasil", "PNADC_2025_visita1_20260508.zip"
+pnad_layout_path <- required_file(file.path(
+  project_root, "data", "raw", "brasil", "input_PNADC_trimestral.txt"
 ))
-pnad_dictionary <- readxl::read_excel(
-  required_file(file.path(
-    project_root, "data", "raw", "brasil",
-    "dicionario_PNADC_microdados_2025_visita1_20260508.xls"
-  )),
-  col_names = FALSE
+pnad_data_path <- required_file(file.path(
+  project_root, "data", "raw", "brasil", "PNADC_032026.txt"
+))
+pnad_layout_lines <- readLines(
+  pnad_layout_path, warn = FALSE, encoding = "latin1"
+)
+pnad_layout_lines <- iconv(
+  pnad_layout_lines, from = "CP1252", to = "UTF-8", sub = ""
+)
+pnad_layout_matches <- regmatches(
+  pnad_layout_lines,
+  regexec(
+    "^\\s*@([0-9]+)\\s+([[:alnum:]_]+)\\s+\\$?([0-9]+)\\.",
+    pnad_layout_lines,
+    perl = TRUE
+  )
+)
+pnad_layout_matches <- Filter(
+  function(match) length(match) == 4L,
+  pnad_layout_matches
+)
+pnad_layout <- data.frame(
+  start = vapply(pnad_layout_matches, function(match) as.integer(match[2]), integer(1)),
+  name = vapply(pnad_layout_matches, function(match) match[3], character(1)),
+  width = vapply(pnad_layout_matches, function(match) as.integer(match[4]), integer(1)),
+  stringsAsFactors = FALSE
 )
 pnad_variables <- c(
-  "UPA", "V1008", "V1014", "UF", "V1023", "V1032", "V2001", "VD5002"
+  "Ano", "Trimestre", "Capital", "UPA", "Estrato", "V1008", "V1014",
+  "V1028", "V2001", "VD4020"
 )
-pnad_rows <- match(pnad_variables, trimws(as.character(pnad_dictionary[[3]])))
-if (anyNA(pnad_rows)) {
+pnad_rows <- match(pnad_variables, pnad_layout$name)
+if (nrow(pnad_layout) == 0L || anyNA(pnad_rows)) {
   stop(
-    "No se encontraron variables requeridas en el diccionario PNAD: ",
+    "No se encontraron variables requeridas en el input PNAD: ",
     paste(pnad_variables[is.na(pnad_rows)], collapse = ", "),
     call. = FALSE
   )
 }
-pnad_starts <- to_numeric(pnad_dictionary[[1]][pnad_rows], "posiciones PNAD")
-pnad_widths <- to_numeric(pnad_dictionary[[2]][pnad_rows], "anchos PNAD")
-if (anyNA(pnad_starts) || anyNA(pnad_widths) ||
-    any(pnad_starts < 1) || any(pnad_widths < 1)) {
-  stop("El diccionario PNAD contiene posiciones o anchos inválidos.", call. = FALSE)
-}
+pnad_fields <- pnad_layout[pnad_rows, , drop = FALSE]
 
-pnad_connection <- unz(pnad_archive, "PNADC_2025_visita1.txt", open = "rb")
 pnad <- readr::read_fwf(
-  pnad_connection,
+  pnad_data_path,
   readr::fwf_positions(
-    start = pnad_starts,
-    end = pnad_starts + pnad_widths - 1,
-    col_names = pnad_variables
+    start = pnad_fields$start,
+    end = pnad_fields$start + pnad_fields$width - 1L,
+    col_names = pnad_fields$name
   ),
   col_types = readr::cols(.default = readr::col_character()),
+  locale = readr::locale(encoding = "windows-1252"),
+  trim_ws = TRUE,
   show_col_types = FALSE,
   progress = interactive()
 )
-close(pnad_connection)
-require_columns(pnad, pnad_variables, pnad_archive)
-
-pnad_area_type_1 <- !is.na(pnad$V1023) & pnad$V1023 == "1"
-pnad_household_id <- paste(pnad$UPA, pnad$V1008, pnad$V1014, sep = "-")
-pnad_household_size <- to_numeric(pnad$V2001, "V2001")
-pnad_income_pc <- to_numeric(pnad$VD5002, "VD5002")
-pnad_households_raw <- data.frame(
-  household_id = pnad_household_id,
-  UF = pnad$UF,
-  household_size = pnad_household_size,
-  income_pc = pnad_income_pc,
-  weight = to_numeric(pnad$V1032, "V1032"),
-  stringsAsFactors = FALSE
+require_columns(pnad, pnad_variables, pnad_data_path)
+pnad_year <- to_numeric(pnad$Ano, "Ano")
+pnad_quarter <- to_numeric(pnad$Trimestre, "Trimestre")
+if (any(pnad_year != 2026) || any(pnad_quarter != 3)) {
+  stop("PNAD: el archivo no corresponde íntegramente al tercer trimestre de 2026.",
+       call. = FALSE)
+}
+capital_codes <- c(
+  11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27,
+  28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53
 )
-pnad_households_raw <- pnad_households_raw[pnad_area_type_1, , drop = FALSE]
-pnad_households_raw <- one_row_per_household(pnad_households_raw, "PNAD Contínua")
+pnad$capital_code <- to_numeric(pnad$Capital, "Capital")
+pnad <- pnad[pnad$capital_code %in% capital_codes, , drop = FALSE]
+pnad$household_id <- paste(pnad$UPA, pnad$V1008, pnad$V1014, sep = "-")
+pnad$household_size <- to_numeric(pnad$V2001, "V2001")
+pnad$weight <- to_numeric(pnad$V1028, "V1028")
+pnad$income_person <- to_numeric(pnad$VD4020, "VD4020")
+pnad_groups <- split(seq_len(nrow(pnad)), pnad$household_id)
+pnad_households_raw <- do.call(rbind, lapply(names(pnad_groups), function(id) {
+  rows <- pnad_groups[[id]]
+  for (column in c(
+    "capital_code", "household_size", "weight", "Estrato", "UPA"
+  )) {
+    if (length(unique(pnad[[column]][rows])) != 1L) {
+      stop("PNAD: ", column, " cambia dentro del hogar ", id, ".", call. = FALSE)
+    }
+  }
+  income <- pnad$income_person[rows]
+  # Retain households without observed labor earnings with aggregate income zero.
+  data.frame(
+    household_id = id,
+    capital_code = pnad$capital_code[rows[1]],
+    household_size = pnad$household_size[rows[1]],
+    income = sum(income, na.rm = TRUE),
+    weight = pnad$weight[rows[1]],
+    stratum = pnad$Estrato[rows[1]],
+    psu = pnad$UPA[rows[1]],
+    stringsAsFactors = FALSE
+  )
+}))
 pnad_households <- make_households(
   country = "Brasil",
-  survey = "PNAD Contínua, visita 1",
-  period = "2025 (anual, visita 1)",
+  survey = "PNAD Contínua trimestral",
+  period = "2026-T3",
   currency = "BRL",
   household_id = pnad_households_raw$household_id,
-  geography = paste0(
-    "UF ", pnad_households_raw$UF, "; V1023=1 (tipo de área)"
-  ),
-  income_monthly =
-    pnad_households_raw$income_pc * pnad_households_raw$household_size,
+  geography = paste0("Capital PNAD ", pnad_households_raw$capital_code),
+  income_monthly = pnad_households_raw$income,
   household_size = pnad_households_raw$household_size,
   weight = pnad_households_raw$weight,
-  income_concept = paste(
-    "VD5002 (rendimento domiciliar efetivo per capita) multiplicado",
-    "por V2001; exclui pensionistas e empregados domésticos conforme IBGE"
-  )
+  income_concept = "Ingreso laboral efectivo agregado del hogar (VD4020)",
+  stratum = pnad_households_raw$stratum,
+  psu = pnad_households_raw$psu
 )
 save_households(pnad_households, "brasil")
-
-message(
-  "No se calculó cobertura de canasta: faltan valores documentados y",
-  " compatibles en período, unidad y geografía."
-)

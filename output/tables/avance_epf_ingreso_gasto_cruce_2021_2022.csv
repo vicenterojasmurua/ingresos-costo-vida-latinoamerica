@@ -1,0 +1,6 @@
+"indicator","value","unit","method"
+"Hogares con ingreso y gasto completos",15020,"hogares","Cruce intrahogar no ponderado"
+"Mediana de ingreso disponible del hogar",900720,"CLP","Cruce intrahogar no ponderado"
+"Mediana de gasto alimentario del hogar",230076.614285714,"CLP","Cruce intrahogar no ponderado"
+"Correlación de rangos de Spearman",0.395924497270299,"coeficiente","Cruce intrahogar no ponderado"
+"Hogares con gasto sin cruce de ingreso",1,"hogares","Conteo de hogares"

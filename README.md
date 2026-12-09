@@ -19,6 +19,7 @@ scripts/
   01_data_analysis/    Análisis de encuestas en R y Stata
 presentaciones/        Fuente Quarto y presentación HTML renderizada
 latex/                 Tesis en LaTeX, capítulos y PDF
+SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/  Documento de trabajo del seminario de grado
 refs/                  Bibliografía BibTeX y estilo APA
 images/                Logo y figuras incluidas en la tesis
 output/                Tablas y figuras analíticas generadas
@@ -27,7 +28,7 @@ docs/                  Alcance, datos, instalación y contribución
 
 ## Requisitos
 
-- R 4.3 o posterior y los paquetes declarados en `renv.lock`.
+- R 4.6.1 (versión registrada en `renv.lock`) y los paquetes declarados allí.
 - Stata 17 para ejecutar el do-file de CASEN.
 - Quarto para renderizar la presentación.
 - Una distribución de LaTeX con `latexmk`, Biber y los paquetes usados por la tesis.
@@ -58,7 +59,7 @@ source("scripts/00_lit_review/02_prisma_flowchart.R")
 
 El primer script necesita los lotes bibliográficos de Web of Science en `data/raw/bib_raw/`; genera registros procesados en `output/` y `zotero/`. El segundo requiere las métricas generadas por el primero.
 
-El último flujo reproducible identificó 3.982 registros, eliminó 18 duplicados y retuvo 3.750 tras excluir automáticamente 214. La selección manual y el número final de estudios incluidos siguen pendientes; tener DOI no equivale a disponer del texto completo ni a cumplir criterios de inclusión.
+El flujo más reciente reporta 3.982 registros identificados, 18 duplicados, 218 exclusiones automáticas y 3.746 registros retenidos para revisión. De estos, 3.345 tienen DOI; el anexo de la tesis reporta 3.241 exclusiones manuales y 104 estudios incluidos dentro de ese subconjunto. Queda sin destino explícito un grupo de 401 registros retenidos que no aparece entre los registros con DOI, por lo que el flujo PRISMA requiere reconciliación a nivel de registro antes de considerarse cerrado. Tener DOI no equivale a disponer del texto completo ni a cumplir criterios de inclusión.
 
 ### Armonización inicial de encuestas
 
@@ -88,6 +89,16 @@ Rscript scripts/01_data_analysis/r/02_preliminary_raw_results.R
 ```
 
 La EPF chilena permite un cruce descriptivo dentro de la encuesta; CASEN y EPF no se enlazan entre sí porque son muestras y períodos distintos. EPH y PNAD locales no incluyen gastos de consumo para realizar el mismo cruce. Las salidas son preliminares, no incluyen errores estándar y no equivalen a razones de cobertura de una canasta normativa.
+
+### Estadísticos exploratorios para la tesis de avance
+
+Desde la raíz del repositorio, ejecute:
+
+```powershell
+Rscript scripts/01_data_analysis/r/04_advance_descriptive_statistics.R
+```
+
+El script requiere CASEN 2024 y las bases de personas y gastos de la IX EPF en `data/raw/chile/`. Produce tablas CSV agregadas en `output/tables/avance_*.csv` y actualiza `SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/capitulos/08_resultados_exploratorios.tex`, que se importa en el documento del seminario. Los resultados respetan el diseño CASEN donde se indica; las medianas de gasto EPF son no ponderadas, como en el QMD asociado. Son descriptivos exploratorios, no estimaciones de cobertura de canasta.
 
 ### Encuesta CASEN en Stata
 
@@ -121,7 +132,28 @@ La fuente es `presentaciones/presentacion-proyecto.tex`; el PDF se genera en la 
 
 ### Tesis
 
-Abra `latex/main.tex` en LaTeX Workshop o compile desde `latex/` con `latexmk -pdf main.tex`. Los archivos auxiliares de compilación se regeneran y están excluidos de Git.
+Abra `latex/main.tex` en LaTeX Workshop o compile desde `latex/` con `latexmk -pdf main.tex`. Si `latexmk` no está disponible por falta de Perl, ejecute en `latex/`:
+
+```powershell
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+biber main
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+```
+
+Los archivos auxiliares de compilación se regeneran y están excluidos de Git.
+
+El documento de trabajo está en `SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/`. Después de ejecutar el script de estadísticos, compílelo desde esa carpeta con:
+
+```powershell
+cd SEMINARIO_GRADO_VICENTE_ROJAS_MURUA
+pdflatex -interaction=nonstopmode -halt-on-error SEMINARIO_GRADO_VICENTE_ROJAS_MURUA.tex
+biber SEMINARIO_GRADO_VICENTE_ROJAS_MURUA
+pdflatex -interaction=nonstopmode -halt-on-error SEMINARIO_GRADO_VICENTE_ROJAS_MURUA.tex
+pdflatex -interaction=nonstopmode -halt-on-error SEMINARIO_GRADO_VICENTE_ROJAS_MURUA.tex
+```
+
+Esta separación conserva `latex/main.tex` y sus capítulos sin mezclarlos con la versión de avance.
 
 ## Reproducibilidad y límites
 

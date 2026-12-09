@@ -12,11 +12,14 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - Controles de calidad para bases armonizadas y catálogo de canastas, con pruebas reproducibles en R.
 - Resultados descriptivos no ponderados de las bases locales incorporados al método de la tesis.
 - Cruce preliminar de ingreso y gasto observado de la IX EPF y distribución ponderada de personas por clasificación oficial CASEN.
+- Flujo reproducible de estadísticos CASEN/EPF, salidas agregadas CSV y capítulo de resultados exploratorios para la tesis de avance.
+- Dependencias de encuesta utilizadas por los análisis fijadas en `renv.lock`.
 - Script reproducible para los cruces disponibles y documentación de por qué EPH y PNAD no permiten un cruce comparable con gastos.
 
 ### Corregido
 - La geografía PNAD se registra como UF y categoría `V1023=1`; ya no se interpreta esa variable como identificador de capital.
 - Se documentó la exclusión de registros EPH por `PONDIH` ausente o no positivo.
+- El README refleja el flujo PRISMA más reciente (218 exclusiones automáticas y 3.746 retenidos); sigue pendiente reconciliar los 401 registros sin destino reportado.
 
 ### Pendiente
 - El catálogo local de canastas sigue sin observaciones. No se estiman coberturas ni se incorporan valores sin datos locales verificables.

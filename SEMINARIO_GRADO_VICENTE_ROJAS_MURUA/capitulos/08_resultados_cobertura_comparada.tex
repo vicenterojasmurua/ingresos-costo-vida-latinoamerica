@@ -1,0 +1,57 @@
+\subsection{Comparación preliminar de cobertura de canastas}
+
+Se presentan estimaciones descriptivas por hogar para los cortes 
+transversales 2024--2026. Las medias y tasas incluyen errores estándar e 
+intervalos de confianza al 95\% calculados con el diseño muestral disponible; 
+los percentiles de cobertura se ponderan y no se comparan montos nominales entre monedas.
+
+\begin{table}[htbp]
+\centering
+\caption{Ingresos y costos de referencia por hogar}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.2cm}p{1.5cm}r p{3.0cm} p{2.2cm} r p{2.2cm} p{2.2cm}}
+\toprule
+País & Período & Hogares & Concepto de ingreso & Ingreso medio [IC95\%] & Mediana & CBA media [IC95\%] & CBT media [IC95\%] \\
+\midrule
+Chile & 2024 & 78.654 & Ingreso corregido monetario del hogar (ymonecorh) & 1.541.266 [1.518.823; 1.563.710] & 1.050.000 & 179.451 [179.050; 179.852] & 269.177 [268.575; 269.778] \\
+Argentina & 2T 2026 (abr-jun) & 1.485 & ITF mensual del hogar & 2.171.440 [2.046.930; 2.295.950] & 1.650.000 & 524.953 [506.109; 543.797] & 1.160.168 [1.118.522; 1.201.814] \\
+Brasil & 3T 2026 (jul-sep) & 47.196 & Ingreso laboral efectivo agregado del hogar (VD4020) & 6.533 [6.320; 6.746] & 3.242 & 2.066 [2.046; 2.087] & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize Nota: Montos mensuales nominales en moneda local. Los IC95\% de medias usan linealización de Taylor y los ponderadores de cada fuente. Chile: CASEN 2024, estratos \texttt{varstrat}, UPM \texttt{varunit}, peso \texttt{expr}; Argentina: EPH 2T 2026, GBA y peso \texttt{PONDIH}; los TXT públicos suministrados no identifican estratos ni UPM, por lo que se usa \texttt{ids=~1} y el IC no refleja el diseño complejo completo; Brasil: PNADC 3T 2026, estratos \texttt{Estrato}, UPM \texttt{UPA} y peso \texttt{V1028}. Unidades primarias solitarias se ajustan con \texttt{survey.lonely.psu='adjust'}. Brasil reporta Ingreso laboral efectivo agregado del hogar (\texttt{VD4020}), no ingreso total; su valor es una cota inferior de capacidad adquisitiva laboral frente a la cesta. Sin CBT brasileña. Los conceptos, unidades y geografía difieren: no hay ranking ni equivalencia directa entre países.
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Distribución de la razón de cobertura y hogares sobre el umbral}
+\scriptsize
+\begin{tabular}{p{1.5cm}p{1.1cm}p{2.5cm}rrrp{2.5cm}}
+\toprule
+País & Canasta & Media R [IC95\%] & P25 & Mediana & P75 & Cubre [IC95\%] \\
+\midrule
+Chile & CBA & 8{,}79 [8{,}65; 8{,}93] & 3{,}38 & 5{,}93 & 10{,}41 & 97{,}1 [97{,}0; 97{,}3]\% \\
+Chile & CBT & 5{,}86 [5{,}77; 5{,}95] & 2{,}26 & 3{,}95 & 6{,}94 & 93{,}2 [93{,}0; 93{,}4]\% \\
+Argentina & CBA & 4{,}97 [4{,}69; 5{,}25] & 2{,}16 & 3{,}47 & 5{,}92 & 93{,}5 [92{,}0; 94{,}9]\% \\
+Argentina & CBT & 2{,}25 [2{,}12; 2{,}38] & 0{,}98 & 1{,}57 & 2{,}68 & 73{,}4 [70{,}7; 76{,}2]\% \\
+Brasil & CBA & 3{,}49 [3{,}36; 3{,}61] & 0{,}48 & 1{,}75 & 3{,}82 & 64{,}3 [63{,}5; 65{,}1]\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize Nota: $R_h=Y_h/C_h$; P25, mediana y P75 son cuantiles ponderados. IC95\% de las medias y tasas de cobertura (\texttt{svymean}) basados en el diseño muestral disponible. En Argentina se usa \texttt{PONDIH} con \texttt{ids=~1}, pues los TXT no identifican estratos ni UPM y los IC no reproducen la varianza completa de EPH. En Brasil, el Ingreso laboral efectivo agregado del hogar (\texttt{VD4020}) excluye pensiones y transferencias no observadas en la PNADC trimestral y es una cota inferior de capacidad adquisitiva laboral. DIEESE publica la cesta por trabajador adulto, escalada aquí linealmente por residentes (\texttt{V2001}). No comparar ni ordenar directamente los niveles de ingreso total de Chile/Argentina frente al ingreso laboral brasileño.
+\end{minipage}
+\end{table}
+
+En PNADC trimestral no se identificó un ingreso total del hogar que reúna 
+salarios, pensiones y transferencias. El ingreso laboral efectivo agregado del hogar 
+(\texttt{VD4020}) suma por hogar el ingreso mensual efectivo de todos los trabajos y 
+es una cota inferior de capacidad adquisitiva laboral, no un ingreso total comparable 
+con ITF o \texttt{ymonecorh}. Se excluyen Macaé y cualquier localidad sin código de capital 
+en PNADC: Macaé figura en la planilla DIEESE, pero no es una capital estatal. 
+Los resultados por capital y el valor unitario de cada cesta se entregan en 
+\texttt{output/tables/cobertura\_dieese\_por\_capital\_3T2026.csv}.
+

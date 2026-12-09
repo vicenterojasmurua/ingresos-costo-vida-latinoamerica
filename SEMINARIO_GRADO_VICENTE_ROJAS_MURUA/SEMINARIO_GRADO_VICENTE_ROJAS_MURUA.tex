@@ -1,0 +1,61 @@
+% !TEX root = SEMINARIO_GRADO_VICENTE_ROJAS_MURUA.tex
+\pdfoptionpdfminorversion=7
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+% Permite usar guiones bajos sin entrar accidentalmente en modo matemático.
+% \usepackage[strings]{underscore}
+
+% 1. Desactiva los shorthands para evitar el conflicto entre babel-spanish y biblatex-apa
+\usepackage[spanish, shorthands=off]{babel}
+
+% 2. Requerido por biblatex-apa para gestionar citas contextuales y comillas en español
+\usepackage{csquotes}
+
+% 3. Estilo de bibliografía APA 7ma edición
+\usepackage[style=apa]{biblatex}
+
+% Carga el paquete necesario para insertar imágenes (PDF, PNG, JPG)
+\usepackage{graphicx}
+
+% Le enseña a LaTeX a buscar imágenes un nivel arriba
+\graphicspath{{../images/}}
+
+% Ruta al archivo de bibliografía desde la raíz del proyecto
+\addbibresource{../refs/references.bib} 
+
+\usepackage{amsmath} % Permite usar \text{} dentro de fórmulas matemáticas
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+% Inclusión modular de capítulos
+\input{./capitulos/00_portada.tex}
+\clearpage
+\tableofcontents
+\clearpage
+\input{./capitulos/01_introduccion.tex}
+\input{./capitulos/02_antecedentes_historicos.tex}
+\input{./capitulos/03_antecedentes_empiricos.tex}
+\input{./capitulos/04_estado_del_arte.tex}
+\input{./capitulos/05_problematizacion.tex}
+\input{./capitulos/06_marco_teorico.tex}
+\input{./capitulos/07_objetivos.tex}
+\input{./capitulos/08_metodo.tex}
+% \input{./capitulos/09_resultados_exploratorios.tex}
+% \input{./capitulos/10_resultados_cobertura_comparada.tex}
+% \input{./capitulos/11_equipo_de_proyecto.tex}
+
+% Bibliografía ANTES de los anexos
+\clearpage
+\printbibliography[heading=bibintoc, title={Bibliografía}]
+
+% Anexos al final del documento
+\clearpage
+\appendix
+\input{capitulos/12_anexo_1_reporte_revision_bibliografica.tex}
+
+\clearpage
+\input{capitulos/13_anexo_2_resultados_preliminares.tex}
+
+\end{document}

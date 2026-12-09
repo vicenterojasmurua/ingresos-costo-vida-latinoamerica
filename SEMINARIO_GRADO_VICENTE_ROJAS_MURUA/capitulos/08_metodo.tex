@@ -1,0 +1,44 @@
+\section{Método}
+
+El proyecto adoptará un diseño metodológico cuantitativo y comparativo. La selección de Chile, Brasil y Argentina para el decenio 2015--2025 obedece a criterios de viabilidad empírica y homogeneidad estadística: las tres economías disponen de encuestas nacionales de hogares con microdatos públicos y series oficiales de precios y canastas básicas continuas, mientras que el corte en 2015 garantiza la comparabilidad interna de los instrumentos tras la consolidación de la \textit{PNAD Contínua} en Brasil, la continuidad de las rondas \textit{CASEN} en Chile y la normalización estadística de la \textit{EPH} en Argentina. El entorno de desarrollo principal será Visual Studio Code integrado con el lenguaje R para la programación estadística, empleando GitHub como repositorio centralizado para garantizar el control de versiones y la reproducibilidad de la investigación.
+
+\subsection{Fases del Procesamiento Metodológico}
+La estrategia de análisis se estructurará en tres fases secuenciales:
+\begin{enumerate}
+    \item \textbf{Rastreo, Limpieza y Armonización}: Extracción y estandarización de microdatos desde formatos heterogéneos (\texttt{.txt} para \textit{PNAD Contínua}, \texttt{.xlsx} para \textit{EPH} y \texttt{.dta} para \textit{CASEN}).
+    \item \textbf{Integración de Series de Precios}: Deflactación de los ingresos monetarios del hogar utilizando las series históricas del Índice de Precios al Consumidor (IPC) y el valor de las canastas básicas (CBA y CBT) para estimar valores reales de poder adquisitivo.
+    \item \textbf{Análisis Estadístico Comparativo}: Aplicación de técnicas de estadística descriptiva e inferencial en series de tiempo (2015--2025) para comparar la trayectoria de la vulnerabilidad socioeconómica y la erosión del ingreso entre quintiles.
+\end{enumerate}
+
+\subsection{Operacionalización de Variables}
+\begin{itemize}
+    \item \textbf{Ingreso Monetario Total del Hogar}: Suma de los ingresos del trabajo (asalariado e independiente), jubilaciones/pensiones (contributivas y asistenciales) y transferencias o subsidios estatales. Para asegurar comparabilidad estricta y evitar distorsiones metodológicas, se aplican como límites la exclusión del alquiler imputado y de los ingresos no monetarios.
+    \item \textbf{Costo de Vida}: Medido a nivel de hogar tomando como referencia la Canasta Básica Alimentaria (CBA) y la Canasta Básica Total (CBT), indexadas mediante el comportamiento del IPC oficial de cada economía.
+    \item \textbf{Indicadores a Construir}: Se evaluará la construcción de un \textit{Índice de Capacidad de Compra Comparada del Hogar} y un \textit{Indicador de Cobertura de la Canasta Básica} (número de canastas que puede adquirir un hogar según su quintil).
+\end{itemize}
+
+\subsection{Fuentes de Datos: Ingresos de los Hogares}
+Para el análisis de los recursos monetarios familiares se utilizarán los microdatos primarios de las encuestas oficiales de hogares de cada país:
+\begin{itemize}
+    \item \textbf{Chile}: Encuesta de Caracterización Socioeconómica Nacional (\textit{CASEN}) del Ministerio de Desarrollo Social y Familia (MDSF), complementada con la Encuesta Suplementaria de Ingresos (\textit{ESI}) del Instituto Nacional de Estadísticas (INE), capturando ingresos del trabajo, pensiones y subsidios estatales.
+    \item \textbf{Brasil}: \textit{Pesquisa Nacional por Amostra de Domicílios Contínua} (\textit{PNAD Contínua}) levantada por el \textit{Instituto Brasileiro de Geografia e Estatística} (IBGE), registrando el ingreso domiciliario efectivo per cápita y del trabajo formal e informal.
+    \item \textbf{Argentina}: Encuesta Permanente de Hogares (\textit{EPH}) del \textit{Instituto Nacional de Estadística y Censos} (INDEC) en sus bases de individuos y hogares (limitada inicialmente al Gran Buenos Aires), midiendo el Ingreso Total Familiar (ITF).
+\end{itemize}
+
+\subsection{Fuentes de Datos: Gastos, Precios y Canastas de Referencia}
+Para determinar la norma de consumo y medir la erosión del poder adquisitivo se emplearán series institucionales de precios y patrones de gasto:
+\begin{itemize}
+    \item \textbf{Chile}: Valor mensual de la Canasta Básica Alimentaria (CBA) y líneas de pobreza oficiales publicadas por el MDSF, cruzadas con los registros de gasto observado de la IX Encuesta de Presupuestos Familiares (\textit{EPF 2021--2022}) y la serie del Índice de Precios al Consumidor (IPC) del INE.
+    \item \textbf{Brasil}: Valor mensual de la Canasta Básica de Alimentos del \textit{Departamento Intersindical de Estatística e Estudos Socioeconômicos} (DIEESE) por capitales, junto a los índices de variación de precios \textit{IPCA} (Alimentação no domicílio) e \textit{INPC} del IBGE.
+    \item \textbf{Argentina}: Series mensuales de la Canasta Básica Alimentaria (CBA) y Canasta Básica Total (CBT) del INDEC expresadas por adulto equivalente para el Gran Buenos Aires, indexadas con la variación del IPC oficial.
+\end{itemize}
+
+\subsection{Períodos y decisiones de la primera comparación}
+Con el propósito de validar empíricamente los códigos de procesamiento y las reglas de imputación en R antes de construir el panel histórico completo del decenio 2015--2025, la entrega exploratoria reportada en el Anexo~II emplea las ondas disponibles más recientes de cada fuente: CASEN 2024 para Chile, EPH del segundo trimestre de 2026 para Argentina y PNAD Contínua del tercer trimestre de 2026 para Brasil. Dado su carácter de prueba piloto transversal sobre los últimos cortes publicados, estas mediciones no se empalman como una serie temporal. Para Argentina se restringe a Gran Buenos Aires y se promedian las CBA/CBT de abril a junio de 2026, aplicando la tabla INDEC de unidades de adulto equivalente por hogar. Para Brasil se emparejan los códigos del campo \texttt{Capital} con las 27 capitales de DIEESE y se usa la cesta de septiembre de 2026; como el archivo trimestral no aporta ingreso total domiciliario, se suma \texttt{VD4020} por hogar y se interpreta solo como ingreso laboral efectivo (lo que configura un límite inferior conservador de cobertura al excluir pensiones y transferencias). Para Chile se usan el ingreso corregido del hogar \texttt{ymonecorh} y las líneas oficiales \texttt{li}/\texttt{lp} ya contenidas en CASEN 2024, sin cruzar con la CBA de 2026 ni con la IX EPF. Los ponderadores son, respectivamente, \texttt{expr}, \texttt{PONDIH} y \texttt{V1028}. Los resultados son descriptivos, en moneda local, y sus definiciones y unidades limitan la comparabilidad entre países.
+
+\subsection{Repositorio y Control de Versiones}
+El control de versiones del código, los scripts de armonización y la documentación reproducible se gestionan centralizadamente a través del repositorio público de GitHub:
+{\raggedright\url{https://github.com/vicenterojasmurua/ingresos-costo-vida-latam-uchile}\par}
+
+\subsection{Limitaciones Metodológicas}
+Se contemplan limitaciones inherentes a los datos: la asimetría temporal en los levantamientos (datos trimestrales/anuales en EPH y PNAD frente a bianuales/trianuales en CASEN), posibles sesgos por subdeclaración de ingresos y la heterogeneidad geográfica de precios intra-país.

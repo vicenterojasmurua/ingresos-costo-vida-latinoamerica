@@ -1,0 +1,54 @@
+\subsection{Comparación preliminar de cobertura de canastas}
+
+Se presentan estimaciones descriptivas por hogar para los períodos 
+disponibles. Los promedios y medianas se ponderan con el factor de 
+expansión de hogares de cada encuesta; no se calculan errores estándar 
+ni se comparan directamente montos nominales entre monedas.
+
+\begin{table}[htbp]
+\centering
+\caption{Ingresos y costos de referencia por hogar}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.8cm}p{2.4cm}rrrrr}
+\toprule
+País & Período & Hogares & \shortstack{Ingreso\\promedio} & \shortstack{Ingreso\\mediano} & \shortstack{Cesta\\alimentaria} & \shortstack{Umbral\\total} \\
+\midrule
+Chile & 2024 & 78.654 & 1.541.266 & 1.050.000 & 179.451 & 269.177 \\
+Argentina & 2T 2026 (abr-jun) & 1.485 & 2.171.440 & 1.650.000 & 524.953 & 1.160.168 \\
+Brasil & 3T 2026 (jul-sep) & 47.196 & 6.533 & 3.242 & 2.066 & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize Nota: Ingresos y costos son montos mensuales nominales en moneda local: CLP, ARS o BRL, respectivamente. Chile: CASEN 2024, ingreso corregido del hogar (\texttt{ymonecorh}) y líneas oficiales de indigencia/pobreza (\texttt{li}/\texttt{lp}); Argentina: EPH 2T 2026, Gran Buenos Aires, ITF y CBA/CBT INDEC promedio de abril-junio por adulto equivalente, multiplicadas por unidades equivalentes del hogar según edad y sexo; Brasil: PNADC 3T 2026, 27 capitales con cesta DIEESE de septiembre de 2026. El umbral total no está disponible para Brasil. Los períodos, conceptos y unidades no son idénticos; las cifras monetarias no son comparables entre países.
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Razón de cobertura y hogares sobre el umbral}
+\small
+\begin{tabular}{p{1.8cm}rrrr}
+\toprule
+País & Razón CBA & Razón CBT & Cubre CBA & Cubre CBT \\
+\midrule
+Chile & 8{,}79 & 5{,}86 & 97{,}1\% & 93{,}2\% \\
+Argentina & 4{,}97 & 2{,}25 & 93{,}5\% & 73{,}4\% \\
+Brasil & 3{,}49 & -- & 64{,}3\% & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize Nota: La cobertura de cada hogar es ingreso monetario del hogar dividido por su costo de referencia; se reporta el promedio ponderado de esa razón y el porcentaje ponderado con razón igual o superior a 1. La unidad de hogar se aproxima con adulto equivalente en Argentina, líneas de pobreza de hogar CASEN en Chile, y cesta DIEESE por persona multiplicada por el número de residentes (\texttt{V2001}) en Brasil. El ponderador es \texttt{expr} (un registro por hogar), \texttt{PONDIH} y \texttt{V1028}, respectivamente. Las comparaciones reflejan monedas, períodos, coberturas territoriales y definiciones de ingreso distintos; no constituyen una clasificación armonizada de bienestar.
+\end{minipage}
+\end{table}
+
+En PNADC trimestral no se identificó un ingreso total del hogar que reúna 
+salarios, pensiones y transferencias. El indicador brasileño suma por hogar 
+el ingreso mensual efectivo de todos los trabajos (\texttt{VD4020}) y, por tanto, 
+es un proxy de ingreso laboral, no del ingreso total comparable con ITF o 
+\texttt{ymonecorh}. Se excluyen Macaé y cualquier localidad sin código de capital 
+en PNADC: Macaé figura en la planilla DIEESE, pero no es una capital estatal. 
+Los resultados por capital y el valor unitario de cada cesta se entregan en 
+\texttt{output/tables/cobertura\_dieese\_por\_capital\_3T2026.csv}.

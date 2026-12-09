@@ -42,6 +42,7 @@ data/processed/*
 output/*.html
 output/*.xlsx
 output/*.csv
+!output/tables/avance_*.csv
 
 # PERMITIR explícitamente código LaTeX (.tex) y gráficos (.pdf / .png)
 !output/
@@ -63,6 +64,17 @@ output/*.csv
 /latex/*.log
 /latex/*.run.xml
 /latex/*.synctex.gz
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.aux
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.bbl
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.bcf
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.blg
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.fls
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.fdb_latexmk
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.log
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.out
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.run.xml
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.synctex.gz
+/SEMINARIO_GRADO_VICENTE_ROJAS_MURUA/*.toc
 /presentaciones/*.aux
 /presentaciones/*.log
 /presentaciones/*.nav

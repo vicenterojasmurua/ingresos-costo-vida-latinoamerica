@@ -1,0 +1,61 @@
+\section{Anexo II: Resultados preliminares y validación empírica}
+\label{sec:anexo_resultados_preliminares}
+
+Este anexo presenta los estadísticos descriptivos preliminares de los ingresos monetarios de los hogares, el costo de las canastas básicas de referencia y las razones de cobertura inicial para Chile, Argentina y Brasil. Con el propósito de resguardar el rigor metodológico en esta etapa exploratoria y validar el flujo de procesamiento en R, los montos se reportan en valores mensuales nominales en moneda local, sin forzar conversiones monetarias entre economías.
+
+Las estimaciones se calculan a nivel de hogar aplicando los factores de expansión muestral correspondientes a cada encuesta (\texttt{expr} para Chile, \texttt{PONDIH} para Argentina y \texttt{V1028} para Brasil), sin calcular aún errores estándar. Debido a que las fuentes difieren en su período de levantamiento, cobertura geográfica, definición operativa del ingreso y unidad de equivalencia de la canasta, las cifras de cada país deben interpretarse de manera independiente.
+
+\begin{table}[htbp]
+\centering
+\caption{Ingresos mensuales de los hogares y costo de canastas de referencia por país (en moneda local)}
+\label{tab:resultados_preliminares_pais}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.9cm}p{2.5cm}rrrrr}
+\toprule
+País & Período & \shortstack{Hogares\\(muestra)} & \shortstack{Ingreso\\promedio} & \shortstack{Ingreso\\mediano} & \shortstack{Canasta\\alimentaria} & \shortstack{Canasta\\total} \\
+\midrule
+Chile & 2024 & 78.654 & 1.541.266 & 1.050.000 & 179.451 & 269.177 \\
+Argentina & 2T 2026 (abr--jun) & 1.485 & 2.171.440 & 1.650.000 & 524.953 & 1.160.168 \\
+Brasil & 3T 2026 (jul--sep) & 47.196 & 6.533 & 3.242 & 2.066 & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+\begin{minipage}{0.98\linewidth}
+\footnotesize \textit{Nota:} Montos expresados en valores nominales mensuales en la moneda local de cada país (CLP para Chile, ARS para Argentina y BRL para Brasil). El umbral de canasta total no está disponible para Brasil en la fuente trimestral utilizada. \\
+\textit{Fuente:} Elaboración propia a partir de microdatos de CASEN 2024 (MDSF, Chile), EPH 2T 2026 (INDEC, Argentina) y PNAD Contínua 3T 2026 (IBGE, Brasil) junto a valores de cesta básica de DIEESE (septiembre de 2026).
+\end{minipage}
+\end{table}
+
+Respecto a las particularidades operativas de cada estimación nacional en el Cuadro~\ref{tab:resultados_preliminares_pais}, se destacan tres precisiones metodológicas:
+
+\begin{itemize}
+    \item \textit{Chile:} Corresponde al ingreso monetario corregido del hogar (\texttt{ymonecorh}) y a los valores promedio por hogar de las líneas oficiales de pobreza extrema (Canasta Básica Alimentaria, \texttt{li}) y pobreza total (Canasta Básica Total, \texttt{lp}), las cuales incorporan las escalas de equivalencia oficiales definidas por el Ministerio de Desarrollo Social y Familia según el tamaño del hogar en 2024.
+    \item \textit{Argentina:} Restringido al aglomerado Gran Buenos Aires. Reporta el Ingreso Total Familiar (ITF) y el promedio trimestral (abril a junio de 2026) de las canastas CBA y CBT del INDEC, multiplicado por la suma de unidades de adulto equivalente de los integrantes de cada hogar según su sexo y edad.
+    \item \textit{Brasil:} Corresponde a las 27 capitales estatales. Al no disponerse de ingreso total domiciliario que reúna salarios, pensiones y transferencias en el archivo trimestral de la PNAD Contínua, se reporta la suma del ingreso laboral efectivo de todos los trabajos (\texttt{VD4020}) por hogar como aproximación (\textit{proxy}) del ingreso laboral. El costo de referencia corresponde al valor de la cesta básica alimentaria de DIEESE (septiembre de 2026) multiplicado por el número de residentes (\texttt{V2001}). En el emparejamiento territorial se excluyó el municipio de Macaé y cualquier localidad sin código de capital estatal en la codificación de la PNAD Contínua. En consecuencia, el porcentaje de cobertura estimado para Brasil (64{,}3\%) debe interpretarse como un límite inferior conservador, dado que excluye pensiones y transferencias monetarias (como \textit{Bolsa Família}) y aplica la canasta alimentaria per cápita sin escalas de equivalencia.
+\end{itemize}
+
+\subsection{Comparación preliminar de cobertura de canastas}
+
+A partir de los montos nominales anteriores, el Cuadro~\ref{tab:cobertura_canastas_pais} presenta el promedio ponderado de la razón de cobertura por hogar (ingreso monetario dividido por el costo de su canasta de referencia) y el porcentaje ponderado de hogares que alcanzan o superan el umbral respectivo ($\text{razón} \geq 1$).
+
+\begin{table}[htbp]
+\centering
+\caption{Razón de cobertura y porcentaje de hogares sobre el umbral por país}
+\label{tab:cobertura_canastas_pais}
+\small
+\begin{tabular}{p{1.8cm}rrrr}
+\toprule
+País & Razón CBA & Razón CBT & Cubre CBA & Cubre CBT \\
+\midrule
+Chile & 8{,}79 & 5{,}86 & 97{,}1\% & 93{,}2\% \\
+Argentina & 4{,}97 & 2{,}25 & 93{,}5\% & 73{,}4\% \\
+Brasil & 3{,}49 & -- & 64{,}3\% & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize \textit{Nota:} Las comparaciones reflejan monedas, períodos, coberturas territoriales y definiciones de ingreso distintos; no constituyen una clasificación armonizada de bienestar. Los resultados desagregados por capital en Brasil y el valor unitario de cada cesta se documentan en el repositorio del proyecto (\texttt{output/tables/cobertura\_dieese\_por\_capital\_3T2026.csv}). \\
+\textit{Fuente:} Elaboración propia a partir de microdatos de CASEN 2024 (Chile), EPH 2T 2026 (Argentina) y PNAD Contínua 3T 2026 / DIEESE (Brasil).
+\end{minipage}
+\end{table}
