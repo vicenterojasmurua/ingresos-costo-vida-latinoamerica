@@ -1,9 +1,9 @@
 \section{Anexo II: Resultados preliminares y validación empírica}
 \label{sec:anexo_resultados_preliminares}
 
-Este anexo presenta los estadísticos descriptivos preliminares de los ingresos monetarios de los hogares, el costo de las canastas básicas de referencia y las razones de cobertura inicial para Chile, Argentina y Brasil. Con el propósito de resguardar el rigor metodológico en esta etapa exploratoria y validar el flujo de procesamiento en R, los montos se reportan en valores mensuales nominales en moneda local, sin forzar conversiones monetarias entre economías.
+Este anexo presenta avances preliminares sobre los ingresos monetarios de los hogares, el costo de canastas básicas de referencia y las razones de cobertura para Chile, Argentina y Brasil. Los resultados corresponden a cortes transversales diferentes: no forman una serie temporal ni permiten un ranking entre países.
 
-Las estimaciones se calculan a nivel de hogar aplicando los factores de expansión muestral correspondientes a cada encuesta (\texttt{expr} para Chile, \texttt{PONDIH} para Argentina y \texttt{V1028} para Brasil), sin calcular aún errores estándar. Debido a que las fuentes difieren en su período de levantamiento, cobertura geográfica, definición operativa del ingreso y unidad de equivalencia de la canasta, las cifras de cada país deben interpretarse de manera independiente.
+Los montos se presentan en valores nominales mensuales de cada moneda local. Las estimaciones utilizan los ponderadores correspondientes: \texttt{expr} en Chile, \texttt{PONDIH} en Argentina y \texttt{V1028} en Brasil. Por estas diferencias de período, ingreso, geografía y diseño muestral, las cifras deben interpretarse dentro de cada país.
 
 \begin{table}[htbp]
 \centering
@@ -27,12 +27,12 @@ Brasil & 3T 2026 (jul--sep) & 47.196 & 6.533 & 3.242 & 2.066 & -- \\
 \end{minipage}
 \end{table}
 
-Respecto a las particularidades operativas de cada estimación nacional en el Cuadro~\ref{tab:resultados_preliminares_pais}, se destacan tres precisiones metodológicas:
+Los conceptos de ingreso y canasta difieren en cada país:
 
 \begin{itemize}
-    \item \textit{Chile:} Corresponde al ingreso monetario corregido del hogar (\texttt{ymonecorh}) y a los valores promedio por hogar de las líneas oficiales de pobreza extrema (Canasta Básica Alimentaria, \texttt{li}) y pobreza total (Canasta Básica Total, \texttt{lp}), las cuales incorporan las escalas de equivalencia oficiales definidas por el Ministerio de Desarrollo Social y Familia según el tamaño del hogar en 2024.
-    \item \textit{Argentina:} Restringido al aglomerado Gran Buenos Aires. Reporta el Ingreso Total Familiar (ITF) y el promedio trimestral (abril a junio de 2026) de las canastas CBA y CBT del INDEC, multiplicado por la suma de unidades de adulto equivalente de los integrantes de cada hogar según su sexo y edad.
-    \item \textit{Brasil:} Corresponde a las 27 capitales estatales. Al no disponerse de ingreso total domiciliario que reúna salarios, pensiones y transferencias en el archivo trimestral de la PNAD Contínua, se reporta la suma del ingreso laboral efectivo de todos los trabajos (\texttt{VD4020}) por hogar como aproximación (\textit{proxy}) del ingreso laboral. El costo de referencia corresponde al valor de la cesta básica alimentaria de DIEESE (septiembre de 2026) multiplicado por el número de residentes (\texttt{V2001}). En el emparejamiento territorial se excluyó el municipio de Macaé y cualquier localidad sin código de capital estatal en la codificación de la PNAD Contínua. En consecuencia, el porcentaje de cobertura estimado para Brasil (64{,}3\%) debe interpretarse como un límite inferior conservador, dado que excluye pensiones y transferencias monetarias (como \textit{Bolsa Família}) y aplica la canasta alimentaria per cápita sin escalas de equivalencia.
+    \item \textit{Chile:} ingreso monetario corregido del hogar (\texttt{ymonecorh}) y líneas oficiales de pobreza extrema (\texttt{li}) y pobreza total (\texttt{lp}) de CASEN 2024.
+    \item \textit{Argentina:} Ingreso Total Familiar (ITF) en Gran Buenos Aires y promedio de abril--junio de 2026 de CBA y CBT por adulto equivalente.
+    \item \textit{Brasil:} ingreso laboral efectivo agregado del hogar (\texttt{VD4020}) en las capitales compatibles con DIEESE. Es una cota inferior del ingreso familiar, pues excluye pensiones y transferencias -como \textit{Bolsa Familia}- no observadas en el archivo trimestral.
 \end{itemize}
 
 \subsection{Comparación preliminar de cobertura de canastas}
@@ -55,7 +55,15 @@ Brasil & 3{,}49 & -- & 64{,}3\% & -- \\
 \end{tabular}
 \par\vspace{4pt}
 \begin{minipage}{0.97\linewidth}
-\footnotesize \textit{Nota:} Las comparaciones reflejan monedas, períodos, coberturas territoriales y definiciones de ingreso distintos; no constituyen una clasificación armonizada de bienestar. Los resultados desagregados por capital en Brasil y el valor unitario de cada cesta se documentan en el repositorio del proyecto (\texttt{output/tables/cobertura\_dieese\_por\_capital\_3T2026.csv}). \\
+\footnotesize \textit{Nota:} Las cifras muestran coberturas dentro de cada país, no una clasificación armonizada de bienestar.
+\textbf{Lectura preliminar:} Chile alcanza el 97{,}1\% de cobertura de la CBA y el 93{,}2\% de la CBT; Argentina alcanza el 93{,}5\% y el 73{,}4\%, respectivamente; Brasil alcanza el 64{,}3\% de la cesta DIEESE disponible. Este último porcentaje usa ingreso laboral efectivo y no ingreso familiar total.
+Los resultados desagregados por capital en Brasil y el valor unitario de cada cesta se documentan en el repositorio del proyecto (\texttt{output/tables/cobertura\_dieese\_por\_capital\_3T2026.csv}). \\
 \textit{Fuente:} Elaboración propia a partir de microdatos de CASEN 2024 (Chile), EPH 2T 2026 (Argentina) y PNAD Contínua 3T 2026 / DIEESE (Brasil).
 \end{minipage}
 \end{table}
+
+\subsection{Diseño muestral y límites.}
+
+Chile incorpora \texttt{expr}, \texttt{varstrat} y \texttt{varunit}; Brasil utiliza \texttt{V1028}, \texttt{Estrato} y \texttt{UPA}. En Argentina se usa \texttt{PONDIH}, pues los archivos TXT disponibles no identifican estrato ni UPM y no permiten reproducir completamente el diseño complejo de la EPH.
+
+Las comparaciones presentan períodos, territorios, unidades y conceptos de ingreso distintos. Argentina restringe el análisis a Gran Buenos Aires y utiliza unidades de adulto equivalente; Brasil usa una cesta DIEESE por trabajador adulto, escalada por residentes, e excluye Macaé y localidades sin código de capital compatible. Por ello, no se comparan directamente las monedas nominales ni los resultados de los tres países como una medida única de bienestar.

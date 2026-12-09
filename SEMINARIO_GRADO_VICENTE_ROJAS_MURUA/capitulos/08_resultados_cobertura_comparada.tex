@@ -7,16 +7,16 @@ los percentiles de cobertura se ponderan y no se comparan montos nominales entre
 
 \begin{table}[htbp]
 \centering
-\caption{Ingresos y costos de referencia por hogar}
+\caption{Ingreso mensual y concepto por país}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{p{1.2cm}p{1.5cm}r p{3.0cm} p{2.2cm} r p{2.2cm} p{2.2cm}}
+\begin{tabular}{p{1.4cm}p{1.5cm}r p{2.6cm} p{3.0cm} r}
 \toprule
-País & Período & Hogares & Concepto de ingreso & Ingreso medio [IC95\%] & Mediana & CBA media [IC95\%] & CBT media [IC95\%] \\
+País & Período & Hogares & Concepto de ingreso & Ingreso medio & Mediana \\
 \midrule
-Chile & 2024 & 78.654 & Ingreso corregido monetario del hogar (ymonecorh) & 1.541.266 [1.518.823; 1.563.710] & 1.050.000 & 179.451 [179.050; 179.852] & 269.177 [268.575; 269.778] \\
-Argentina & 2T 2026 (abr-jun) & 1.485 & ITF mensual del hogar & 2.171.440 [2.046.930; 2.295.950] & 1.650.000 & 524.953 [506.109; 543.797] & 1.160.168 [1.118.522; 1.201.814] \\
-Brasil & 3T 2026 (jul-sep) & 47.196 & Ingreso laboral efectivo agregado del hogar (VD4020) & 6.533 [6.320; 6.746] & 3.242 & 2.066 [2.046; 2.087] & -- \\
+Chile & 2024 & 78.654 & Ingreso corregido monetario del hogar (ymonecorh) & \shortstack{1.541.266\\\mbox{[IC95\%]}\\\mbox{[1.518.823; 1.563.710]}} & 1.050.000 \\
+Argentina & 2T 2026 (abr-jun) & 1.485 & ITF mensual del hogar & \shortstack{2.171.440\\\mbox{[IC95\%]}\\\mbox{[2.046.930; 2.295.950]}} & 1.650.000 \\
+Brasil & 3T 2026 (jul-sep) & 47.196 & Ingreso laboral efectivo agregado del hogar (VD4020) & \shortstack{6.533\\\mbox{[IC95\%]}\\\mbox{[6.320; 6.746]}} & 3.242 \\
 \bottomrule
 \end{tabular}
 \par\vspace{2pt}
@@ -27,17 +27,38 @@ Brasil & 3T 2026 (jul-sep) & 47.196 & Ingreso laboral efectivo agregado del hoga
 
 \begin{table}[htbp]
 \centering
+\caption{Costos medios de referencia por hogar}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.6cm}p{4.3cm}p{4.3cm}}
+\toprule
+País & CBA media & CBT media \\
+\midrule
+Chile & \shortstack{179.451\\\mbox{[IC95\%]}\\\mbox{[179.050; 179.852]}} & \shortstack{269.177\\\mbox{[IC95\%]}\\\mbox{[268.575; 269.778]}} \\
+Argentina & \shortstack{524.953\\\mbox{[IC95\%]}\\\mbox{[506.109; 543.797]}} & \shortstack{1.160.168\\\mbox{[IC95\%]}\\\mbox{[1.118.522; 1.201.814]}} \\
+Brasil & \shortstack{2.066\\\mbox{[IC95\%]}\\\mbox{[2.046; 2.087]}} & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{0.97\linewidth}
+\footnotesize Nota: Montos nominales en moneda local. Brasil no dispone de CBT en este emparejamiento; su cesta DIEESE se refiere a trabajador adulto y se escala linealmente por residentes.
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
 \caption{Distribución de la razón de cobertura y hogares sobre el umbral}
 \scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{p{1.5cm}p{1.1cm}p{2.5cm}rrrp{2.5cm}}
 \toprule
 País & Canasta & Media R [IC95\%] & P25 & Mediana & P75 & Cubre [IC95\%] \\
 \midrule
-Chile & CBA & 8{,}79 [8{,}65; 8{,}93] & 3{,}38 & 5{,}93 & 10{,}41 & 97{,}1 [97{,}0; 97{,}3]\% \\
-Chile & CBT & 5{,}86 [5{,}77; 5{,}95] & 2{,}26 & 3{,}95 & 6{,}94 & 93{,}2 [93{,}0; 93{,}4]\% \\
-Argentina & CBA & 4{,}97 [4{,}69; 5{,}25] & 2{,}16 & 3{,}47 & 5{,}92 & 93{,}5 [92{,}0; 94{,}9]\% \\
-Argentina & CBT & 2{,}25 [2{,}12; 2{,}38] & 0{,}98 & 1{,}57 & 2{,}68 & 73{,}4 [70{,}7; 76{,}2]\% \\
-Brasil & CBA & 3{,}49 [3{,}36; 3{,}61] & 0{,}48 & 1{,}75 & 3{,}82 & 64{,}3 [63{,}5; 65{,}1]\% \\
+Chile & CBA & \shortstack{8{,}79\\\mbox{[IC95\%]}\\\mbox{[8{,}65; 8{,}93]}} & 3{,}38 & 5{,}93 & 10{,}41 & \shortstack{97{,}1\%\\\mbox{[IC95\%]}\\\mbox{[97{,}0; 97{,}3]\%}} \\
+Chile & CBT & \shortstack{5{,}86\\\mbox{[IC95\%]}\\\mbox{[5{,}77; 5{,}95]}} & 2{,}26 & 3{,}95 & 6{,}94 & \shortstack{93{,}2\%\\\mbox{[IC95\%]}\\\mbox{[93{,}0; 93{,}4]\%}} \\
+Argentina & CBA & \shortstack{4{,}97\\\mbox{[IC95\%]}\\\mbox{[4{,}69; 5{,}25]}} & 2{,}16 & 3{,}47 & 5{,}92 & \shortstack{93{,}5\%\\\mbox{[IC95\%]}\\\mbox{[92{,}0; 94{,}9]\%}} \\
+Argentina & CBT & \shortstack{2{,}25\\\mbox{[IC95\%]}\\\mbox{[2{,}12; 2{,}38]}} & 0{,}98 & 1{,}57 & 2{,}68 & \shortstack{73{,}4\%\\\mbox{[IC95\%]}\\\mbox{[70{,}7; 76{,}2]\%}} \\
+Brasil & CBA & \shortstack{3{,}49\\\mbox{[IC95\%]}\\\mbox{[3{,}36; 3{,}61]}} & 0{,}48 & 1{,}75 & 3{,}82 & \shortstack{64{,}3\%\\\mbox{[IC95\%]}\\\mbox{[63{,}5; 65{,}1]\%}} \\
 \bottomrule
 \end{tabular}
 \par\vspace{2pt}

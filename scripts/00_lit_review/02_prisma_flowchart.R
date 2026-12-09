@@ -18,8 +18,8 @@ library(rsvg)
 metrics <- readRDS("output/prisma_metrics.rds")
 
 # 2. Definir conteos finales de curaduría manual y literatura gris
-n_wos_incluidos    <- 56L
-n_literatura_gris  <- 19L
+n_wos_incluidos    <- 63L
+n_literatura_gris  <- 22L
 n_total_incluidos  <- n_wos_incluidos + n_literatura_gris # 75
 n_excluidos_manual <- metrics$n_retenidos_automatizacion - n_wos_incluidos
 

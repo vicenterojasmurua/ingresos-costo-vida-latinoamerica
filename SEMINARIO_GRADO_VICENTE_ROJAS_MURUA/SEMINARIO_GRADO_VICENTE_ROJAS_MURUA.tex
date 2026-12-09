@@ -27,6 +27,9 @@
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 
+\usepackage{etoolbox}
+\pretocmd{\section}{\clearpage}{}{}
+
 \begin{document}
 
 % Inclusión modular de capítulos
@@ -44,7 +47,7 @@
 \input{./capitulos/08_metodo.tex}
 % \input{./capitulos/09_resultados_exploratorios.tex}
 % \input{./capitulos/10_resultados_cobertura_comparada.tex}
-% \input{./capitulos/11_equipo_de_proyecto.tex}
+\input{./capitulos/11_equipo_de_proyecto.tex}
 
 % Bibliografía ANTES de los anexos
 \clearpage

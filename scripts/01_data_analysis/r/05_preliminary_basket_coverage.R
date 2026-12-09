@@ -243,13 +243,18 @@ fmt_tex <- function(value, digits = 0) {
   )
 }
 
-fmt_ci <- function(estimate, lower, upper, digits = 1) {
+fmt_short_ci <- function(estimate, lower, upper, digits = 1, suffix = "") {
   if (!is.finite(estimate) || !is.finite(lower) || !is.finite(upper)) {
     return("--")
   }
   paste0(
-    fmt_tex(estimate, digits), " [",
-    fmt_tex(lower, digits), "; ", fmt_tex(upper, digits), "]"
+    "\\shortstack{",
+    fmt_tex(estimate, digits), suffix,
+    "\\\\",
+    "\\mbox{[IC95\\%]}",
+    "\\\\",
+    "\\mbox{[", fmt_tex(lower, digits), "; ", fmt_tex(upper, digits), "]",
+    suffix, "}}"
   )
 }
 
@@ -772,20 +777,26 @@ income_rows <- vapply(seq_len(nrow(summary)), function(index) {
     row$period,
     fmt_tex(row$n_households),
     row$income_concept,
-    fmt_ci(
+    fmt_short_ci(
       row$income_mean,
       row$income_mean_ci95_low,
       row$income_mean_ci95_high,
       0
     ),
-    fmt_tex(row$income_median),
-    fmt_ci(
+    fmt_tex(row$income_median)
+  ))
+}, character(1))
+basket_rows <- vapply(seq_len(nrow(summary)), function(index) {
+  row <- summary[index, ]
+  tex_row(c(
+    row$country,
+    fmt_short_ci(
       row$food_basket_mean,
       row$food_basket_mean_ci95_low,
       row$food_basket_mean_ci95_high,
       0
     ),
-    fmt_ci(
+    fmt_short_ci(
       row$total_basket_mean,
       row$total_basket_mean_ci95_low,
       row$total_basket_mean_ci95_high,
@@ -822,11 +833,11 @@ coverage_row <- function(row, basket_type) {
   tex_row(c(
     row$country,
     basket_type,
-    fmt_ci(mean, mean_low, mean_high, 2),
+    fmt_short_ci(mean, mean_low, mean_high, 2),
     fmt_tex(quantiles[1], 2),
     fmt_tex(quantiles[2], 2),
     fmt_tex(quantiles[3], 2),
-    paste0(fmt_ci(rate, rate_low, rate_high, 1), "\\%")
+    fmt_short_ci(rate, rate_low, rate_high, 1, suffix = "\\%")
   ))
 }
 coverage_rows <- unlist(lapply(seq_len(nrow(summary)), function(index) {
@@ -847,12 +858,12 @@ tex_chapter <- c(
   "",
   "\\begin{table}[htbp]",
   "\\centering",
-  "\\caption{Ingresos y costos de referencia por hogar}",
+  "\\caption{Ingreso mensual y concepto por país}",
   "\\scriptsize",
   "\\setlength{\\tabcolsep}{2pt}",
-  "\\begin{tabular}{p{1.2cm}p{1.5cm}r p{3.0cm} p{2.2cm} r p{2.2cm} p{2.2cm}}",
+  "\\begin{tabular}{p{1.4cm}p{1.5cm}r p{2.6cm} p{3.0cm} r}",
   "\\toprule",
-  "País & Período & Hogares & Concepto de ingreso & Ingreso medio [IC95\\%] & Mediana & CBA media [IC95\\%] & CBT media [IC95\\%] \\\\",
+  "País & Período & Hogares & Concepto de ingreso & Ingreso medio & Mediana \\\\",
   "\\midrule",
   income_rows,
   "\\bottomrule",
@@ -865,8 +876,27 @@ tex_chapter <- c(
   "",
   "\\begin{table}[htbp]",
   "\\centering",
+  "\\caption{Costos medios de referencia por hogar}",
+  "\\scriptsize",
+  "\\setlength{\\tabcolsep}{2pt}",
+  "\\begin{tabular}{p{1.6cm}p{4.3cm}p{4.3cm}}",
+  "\\toprule",
+  "País & CBA media & CBT media \\\\",
+  "\\midrule",
+  basket_rows,
+  "\\bottomrule",
+  "\\end{tabular}",
+  "\\par\\vspace{2pt}",
+  "\\begin{minipage}{0.97\\linewidth}",
+  "\\footnotesize Nota: Montos nominales en moneda local. Brasil no dispone de CBT en este emparejamiento; su cesta DIEESE se refiere a trabajador adulto y se escala linealmente por residentes.",
+  "\\end{minipage}",
+  "\\end{table}",
+  "",
+  "\\begin{table}[htbp]",
+  "\\centering",
   "\\caption{Distribución de la razón de cobertura y hogares sobre el umbral}",
   "\\scriptsize",
+  "\\setlength{\\tabcolsep}{2pt}",
   "\\begin{tabular}{p{1.5cm}p{1.1cm}p{2.5cm}rrrp{2.5cm}}",
   "\\toprule",
   "País & Canasta & Media R [IC95\\%] & P25 & Mediana & P75 & Cubre [IC95\\%] \\\\",
